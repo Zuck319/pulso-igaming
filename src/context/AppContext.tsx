@@ -410,16 +410,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const adjustWalletForCasino = useCallback(
     (delta: number, gameTitle: string, isWin = false) => {
       setBalance((prev) => Number(Math.max(0, prev + delta).toFixed(2)));
-      if (isWin && delta >= 50) {
+      if (isWin && delta > 0) {
         setTransactions((prev) => [
           {
             id: generateId('tx'),
             type: 'casino',
-            description: `Premio Slot · ${gameTitle}`,
-            amount: delta,
+            description: `Premio Casino · ${gameTitle}`,
+            amount: Number(delta.toFixed(2)),
             status: 'Completado',
-            reference: `SL-${Math.floor(100000 + Math.random() * 899999)}`,
-            createdAt: 'Justo ahora',
+            reference: `PO-${Math.floor(100000 + Math.random() * 899999)}`,
+            createdAt: new Date().toLocaleString('es-MX'),
           },
           ...prev,
         ]);

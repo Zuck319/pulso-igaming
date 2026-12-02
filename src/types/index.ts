@@ -231,29 +231,28 @@ export interface PlacedBet {
   settledPayout?: number;
 }
 
-export type SlotProvider =
-  | 'Todos'
-  | 'Pragmatic Play'
-  | 'Hacksaw Gaming'
-  | 'Evolution'
-  | 'PG Soft'
-  | "Play'n GO";
+export type SlotProvider = 'Todos' | 'PULSO Originals';
 
 export type SlotCategory =
   | 'Todos'
   | 'Populares'
-  | 'Compra de Bono'
-  | 'Megaways'
-  | 'Jackpots'
-  | 'Casino En Vivo';
+  | 'Cartas y Mesa'
+  | 'Instantáneos'
+  | 'Slots Propios';
+
+export type CasinoEngineType =
+  | 'blackjack'
+  | 'crash'
+  | 'mines'
+  | 'roulette'
+  | 'dice'
+  | 'slots';
 
 export interface CasinoGame {
   id: string;
   title: string;
+  engineType: CasinoEngineType;
   provider: Exclude<SlotProvider, 'Todos'>;
-  providerGameId?: string;
-  coverImage?: string;
-  demoLaunchUrl?: string;
   categories: Exclude<SlotCategory, 'Todos'>[];
   rtp: number;
   volatility: 'Baja' | 'Media' | 'Alta' | 'Extrema';
@@ -263,11 +262,11 @@ export interface CasinoGame {
   playersOnline: number;
   isHot?: boolean;
   isNew?: boolean;
-  jackpotAmount?: number;
   gradient: [string, string, string];
   accentColor: string;
   symbols: string[];
   themeTag: string;
+  description: string;
 }
 
 export interface StandingsRow {

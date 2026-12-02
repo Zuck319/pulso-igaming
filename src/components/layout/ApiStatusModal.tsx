@@ -109,19 +109,19 @@ export const ApiStatusModal: React.FC = () => {
               />
             </div>
 
-            {/* Pragmatic Play, Hacksaw & Play'n GO + Seamless RGS */}
+            {/* PULSO Originals In-House Casino Engine */}
             <div className="rounded-2xl border border-[#252B37] bg-[#181B20] p-3.5 flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <Tv className="h-5 w-5 text-[#FFB300] mt-0.5 shrink-0" />
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-white">Casino HTML5 + Seamless RGS Wallet</span>
+                    <span className="text-sm font-bold text-white">PULSO Originals · Casino Propio</span>
                     <span className="rounded-md bg-[#00E676]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#00E676]">
-                      LISTO
+                      100% INTERNO
                     </span>
                   </div>
                   <p className="text-[11px] text-[#8C95A6] mt-0.5">
-                    Pragmatic Play, Hacksaw y Play&apos;n GO oficiales + contrato API Seamless Wallet (`/sessions/launch`, `/wallet/bet|win|rollback`) listo para juego con dinero real.
+                    Blackjack 21 Pro, Pulso Crash, Minas 5×5, Ruleta Europea, Dados Over/Under y Pulso 777 Neon. Cero APIs externas de slots; RNG criptográfico nativo conectado directo a tu saldo MXN.
                   </p>
                 </div>
               </div>
