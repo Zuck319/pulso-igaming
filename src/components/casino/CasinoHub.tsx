@@ -48,7 +48,7 @@ export const CasinoHub: React.FC = () => {
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-[#A5AEBF] leading-relaxed">
-              Blackjack 21 Pro, Pulso Crash, Minas 5×5, Ruleta Europea, Dados Over/Under y Pulso 777 Neon. Todos programados nativamente con RNG criptográfico y pagos instantáneos directo a tu cartera MXN.
+              11 juegos propios programados nativamente: Ruleta Europea Pro, Pulso 777 Neon, Pollo Cruza la Calle, Plinko Drops, Blackjack 21, Video Poker, Baccarat VIP, Globo Pop, Crash, Minas 5×5 y Dados.
             </p>
             {heroGame && (
               <div className="flex flex-wrap items-center gap-2.5 pt-1">

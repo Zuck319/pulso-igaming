@@ -246,7 +246,12 @@ export type CasinoEngineType =
   | 'mines'
   | 'roulette'
   | 'dice'
-  | 'slots';
+  | 'slots'
+  | 'poker'
+  | 'chicken'
+  | 'baccarat'
+  | 'balloon'
+  | 'plinko';
 
 export interface CasinoGame {
   id: string;

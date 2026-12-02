@@ -3,10 +3,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Coins, Plus, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { cn, formatCurrency } from '../../utils/formatters';
+import { BaccaratGame } from './games/BaccaratGame';
+import { BalloonPopGame } from './games/BalloonPopGame';
 import { BlackjackGame } from './games/BlackjackGame';
+import { ChickenCrossGame } from './games/ChickenCrossGame';
 import { CrashGame } from './games/CrashGame';
 import { DiceGame } from './games/DiceGame';
 import { MinesGame } from './games/MinesGame';
+import { PlinkoGame } from './games/PlinkoGame';
+import { PokerGame } from './games/PokerGame';
 import { PulsoSlotsGame } from './games/PulsoSlotsGame';
 import { RouletteGame } from './games/RouletteGame';
 
@@ -111,6 +116,16 @@ export const SlotTheaterModal: React.FC = () => {
         return <DiceGame {...sharedProps} />;
       case 'slots':
         return <PulsoSlotsGame {...sharedProps} />;
+      case 'poker':
+        return <PokerGame {...sharedProps} />;
+      case 'chicken':
+        return <ChickenCrossGame {...sharedProps} />;
+      case 'baccarat':
+        return <BaccaratGame {...sharedProps} />;
+      case 'balloon':
+        return <BalloonPopGame {...sharedProps} />;
+      case 'plinko':
+        return <PlinkoGame {...sharedProps} />;
       default:
         return <BlackjackGame {...sharedProps} />;
     }
