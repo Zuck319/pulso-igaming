@@ -18,7 +18,7 @@ import { useApp } from '../../context/AppContext';
 import { paymentService } from '../../services/paymentService';
 import { cn, formatCurrency } from '../../utils/formatters';
 
-const PRESET_AMOUNTS = [100, 250, 500, 1000, 2500];
+const PRESET_AMOUNTS = [1, 50, 100, 250, 500];
 
 export const WalletModal: React.FC = () => {
   const {
@@ -32,7 +32,7 @@ export const WalletModal: React.FC = () => {
 
   const [tab, setTab] = useState<'deposit' | 'withdraw'>(walletModalTab);
   const [method, setMethod] = useState<'mercadopago' | 'spei'>('mercadopago');
-  const [amount, setAmount] = useState<number>(500);
+  const [amount, setAmount] = useState<number>(100);
   const [processing, setProcessing] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [trackingKey, setTrackingKey] = useState('');
@@ -56,15 +56,15 @@ export const WalletModal: React.FC = () => {
     window.setTimeout(() => setCopiedKey(null), 2000);
   };
 
-  const handleMercadoPagoCheckout = async () => {
-    if (amount < 50) {
-      addToast({ type: 'warning', title: 'El monto mínimo es de $50.00 MXN' });
+  const handleMercadoPagoCheckout = async (channel: 'mercadopago' | 'spei' = 'mercadopago') => {
+    if (amount < 1) {
+      addToast({ type: 'warning', title: 'El monto mínimo es de $1.00 MXN' });
       return;
     }
     setProcessing(true);
     setStatusMessage(null);
     try {
-      const res = await paymentService.createMercadoPagoPreference({ amount });
+      const res = await paymentService.createMercadoPagoPreference({ amount, channel });
       if (res.configured && res.initPointUrl) {
         window.location.href = res.initPointUrl;
         return;
@@ -72,8 +72,8 @@ export const WalletModal: React.FC = () => {
       setStatusMessage(res.message);
       addToast({
         type: 'info',
-        title: 'Mercado Pago listo para credenciales',
-        message: 'Saldo mantenido en $0.00 MXN hasta conectar tu Access Token.',
+        title: 'Conecta el backend de pagos en Render',
+        message: 'Saldo mantenido en $0.00 MXN hasta recibir confirmación real.',
       });
     } finally {
       setProcessing(false);
@@ -286,7 +286,7 @@ export const WalletModal: React.FC = () => {
                     </span>
                     <input
                       type="number"
-                      min={50}
+                      min={1}
                       value={amount || ''}
                       onChange={(e) => setAmount(Math.max(0, Number(e.target.value)))}
                       className="w-full rounded-2xl border border-[#2A313E] bg-[#0F1115] pl-8 pr-16 py-3 font-mono text-lg font-extrabold text-white focus:border-[#00E676] focus:outline-none tabular-nums"
@@ -322,29 +322,29 @@ export const WalletModal: React.FC = () => {
                         Mercado Pago Checkout Pro (México)
                       </span>
                       <span className="rounded-md bg-[#00B1EA]/15 px-2 py-0.5 text-[10px] font-bold text-[#38BDF8]">
-                        {gatewayInfo.mercadoPagoPublicKeyConfigured ? 'Conectado' : 'API Lista'}
+                        {gatewayInfo.backendConnected ? 'Conectado' : 'API Lista'}
                       </span>
                     </div>
 
                     <p className="text-xs text-[#9BA3B4] leading-relaxed">
-                      Al pagar serás redirigido de forma segura a <strong>Mercado Pago</strong> para completar tu depósito con tarjeta Visa/Mastercard, saldo Mercado Pago o efectivo OXXO, con acreditación automática vía Webhook IPN.
+                      Al pagar serás redirigido de forma segura a <strong>Mercado Pago</strong> para completar tu depósito con tarjeta Visa/Mastercard, saldo Mercado Pago, SPEI u OXXO, con acreditación automática al instante.
                     </p>
 
                     <div className="rounded-xl bg-[#0F1115] border border-[#242B37] p-3 text-[11px] font-mono text-[#7D8597] space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span>Preference API:</span>
-                        <span className="text-[#CBD3E1]">{gatewayInfo.mpPreferenceEndpoint}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="shrink-0">Preference API:</span>
+                        <span className="text-[#CBD3E1] truncate">{gatewayInfo.mpPreferenceEndpoint}</span>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <span>Webhook IPN:</span>
-                        <span className="text-[#CBD3E1]">{gatewayInfo.mpWebhookEndpoint}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="shrink-0">Webhook IPN:</span>
+                        <span className="text-[#CBD3E1] truncate">{gatewayInfo.mpWebhookEndpoint}</span>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       disabled={processing}
-                      onClick={handleMercadoPagoCheckout}
+                      onClick={() => void handleMercadoPagoCheckout('mercadopago')}
                       className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#00B1EA] py-3.5 text-sm font-black text-white shadow-[0_8px_24px_rgba(0,177,234,0.3)] hover:brightness-110 transition-all cursor-pointer disabled:opacity-60"
                     >
                       {processing ? (
@@ -367,63 +367,76 @@ export const WalletModal: React.FC = () => {
                   <div className="rounded-2xl border border-[#262C38] bg-[#181B20] p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-extrabold text-white">
-                        Transferencia SPEI Directa
+                        Transferencia SPEI Automática (México)
                       </span>
                       <span className="rounded-md bg-[#00E676]/15 px-2 py-0.5 text-[10px] font-bold text-[#00E676]">
-                        {gatewayInfo.speiConfigured ? 'CLABE Activa' : 'Endpoint Listo'}
+                        {gatewayInfo.backendConnected ? 'SPEI Activo' : 'Listo'}
                       </span>
                     </div>
 
-                    <div className="rounded-xl border border-[#2B3342] bg-[#0F1115] p-3 flex items-center justify-between gap-2">
-                      <div>
-                        <span className="block text-[10px] uppercase tracking-wider text-[#7D8597]">
-                          CLABE Interbancaria (18 dígitos)
-                        </span>
-                        <span className="font-mono text-sm sm:text-base font-extrabold text-[#00E676] tracking-wider">
-                          {speiDetails.clabe}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => copyText(speiDetails.clabe, 'clabe', 'CLABE SPEI')}
-                        className="flex items-center gap-1.5 rounded-xl bg-[#00E676]/15 border border-[#00E676]/30 px-3 py-2 text-xs font-bold text-[#00E676] hover:bg-[#00E676]/25 transition-colors cursor-pointer shrink-0"
-                      >
-                        {copiedKey === 'clabe' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                        {copiedKey === 'clabe' ? 'Copiada' : 'Copiar'}
-                      </button>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-[#9BA3B4] block">
-                        Clave de Rastreo SPEI (Verificación CEP)
-                      </label>
-                      <input
-                        type="text"
-                        value={trackingKey}
-                        onChange={(e) => setTrackingKey(e.target.value)}
-                        placeholder="Ej. BNET010026120100492819..."
-                        className="w-full rounded-xl border border-[#2A313E] bg-[#0F1115] px-3 py-2.5 font-mono text-xs text-white placeholder-[#565E70] focus:border-[#00E676] focus:outline-none"
-                      />
-                    </div>
+                    <p className="text-xs text-[#9BA3B4] leading-relaxed">
+                      Genera tu orden de <strong>Transferencia SPEI</strong> desde la pasarela de Mercado Pago para acreditar automáticamente desde BBVA, Nu, Santander, Banamex o cualquier banco mexicano.
+                    </p>
 
                     <button
                       type="button"
                       disabled={processing}
-                      onClick={handleSpeiVerify}
+                      onClick={() => void handleMercadoPagoCheckout('spei')}
                       className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#00E676] py-3.5 text-sm font-black text-[#08120C] shadow-[0_8px_24px_rgba(0,230,118,0.28)] hover:bg-[#22F08C] transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {processing ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          Verificando SPEI...
+                          Generando orden SPEI...
                         </>
                       ) : (
                         <>
-                          <CheckCircle2 className="h-4 w-4" />
-                          Validar Transferencia SPEI ({formatCurrency(amount)})
+                          <ExternalLink className="h-4 w-4" />
+                          Depositar {formatCurrency(amount)} por SPEI Automático
                         </>
                       )}
                     </button>
+
+                    {gatewayInfo.speiConfigured && (
+                      <div className="pt-3 border-t border-[#242B37] space-y-2.5">
+                        <div className="rounded-xl border border-[#2B3342] bg-[#0F1115] p-3 flex items-center justify-between gap-2">
+                          <div>
+                            <span className="block text-[10px] uppercase tracking-wider text-[#7D8597]">
+                              CLABE Directa (18 dígitos)
+                            </span>
+                            <span className="font-mono text-sm font-extrabold text-[#00E676] tracking-wider">
+                              {speiDetails.clabe}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => copyText(speiDetails.clabe, 'clabe', 'CLABE SPEI')}
+                            className="flex items-center gap-1.5 rounded-xl bg-[#00E676]/15 border border-[#00E676]/30 px-3 py-2 text-xs font-bold text-[#00E676] hover:bg-[#00E676]/25 transition-colors cursor-pointer shrink-0"
+                          >
+                            {copiedKey === 'clabe' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                            {copiedKey === 'clabe' ? 'Copiada' : 'Copiar'}
+                          </button>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={trackingKey}
+                            onChange={(e) => setTrackingKey(e.target.value)}
+                            placeholder="Clave de Rastreo SPEI (CEP)..."
+                            className="flex-1 rounded-xl border border-[#2A313E] bg-[#0F1115] px-3 py-2 font-mono text-xs text-white placeholder-[#565E70] focus:border-[#00E676] focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={processing}
+                            onClick={handleSpeiVerify}
+                            className="rounded-xl border border-[#00E676]/40 bg-[#00E676]/15 px-3 py-2 text-xs font-bold text-[#00E676] hover:bg-[#00E676]/25 cursor-pointer"
+                          >
+                            <CheckCircle2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

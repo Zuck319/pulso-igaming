@@ -42,8 +42,19 @@ export interface LiveCryptoRates {
   connected: boolean;
 }
 
+export interface MercadoPagoVerificationResponse {
+  approved: boolean;
+  newlyCredited?: boolean;
+  paymentId?: string;
+  amount?: number;
+  status?: string;
+  paymentMethodId?: string;
+  externalReference?: string;
+  error?: string;
+}
+
 class PaymentService {
-  private baseUrl = import.meta.env.VITE_PAYMENTS_API_URL || '/api/v1/payments';
+  private baseUrl = (import.meta.env.VITE_PAYMENTS_API_URL || '').replace(/\/+$/, '');
   private mpPublicKey = import.meta.env.VITE_MERCADOPAGO_PUBLIC_KEY || '';
   private speiBeneficiaryClabe =
     import.meta.env.VITE_SPEI_CLABE || '646180157000000000'; // Replace with real STP / bank CLABE
@@ -55,20 +66,20 @@ class PaymentService {
   private coingeckoConnected = false;
 
   public isGatewayConfigured(): boolean {
-    return Boolean(
-      import.meta.env.VITE_PAYMENTS_API_URL && import.meta.env.VITE_MERCADOPAGO_PUBLIC_KEY
-    );
+    return Boolean(this.baseUrl);
   }
 
   public getGatewayConfigSummary() {
+    const displayBase = this.baseUrl || '/api/v1/payments';
     return {
-      paymentsApiUrl: this.baseUrl,
-      mercadoPagoPublicKeyConfigured: Boolean(this.mpPublicKey),
+      paymentsApiUrl: displayBase,
+      backendConnected: Boolean(this.baseUrl),
+      mercadoPagoPublicKeyConfigured: Boolean(this.mpPublicKey || this.baseUrl),
       speiConfigured: Boolean(import.meta.env.VITE_SPEI_CLABE),
-      mpPreferenceEndpoint: `${this.baseUrl}/mercadopago/preference`,
-      mpWebhookEndpoint: `${this.baseUrl}/webhooks/mercadopago`,
-      speiVerifyEndpoint: `${this.baseUrl}/spei/verify`,
-      withdrawalEndpoint: `${this.baseUrl}/withdrawals/spei`,
+      mpPreferenceEndpoint: `${displayBase}/mercadopago/preference`,
+      mpWebhookEndpoint: `${displayBase}/webhooks/mercadopago`,
+      speiVerifyEndpoint: `${displayBase}/spei/verify`,
+      withdrawalEndpoint: `${displayBase}/withdrawals/spei`,
     };
   }
 
@@ -111,25 +122,30 @@ class PaymentService {
   public async createMercadoPagoPreference(params: {
     amount: number;
     userEmail?: string;
+    channel?: 'mercadopago' | 'spei';
   }): Promise<MercadoPagoPreferenceResponse> {
-    const endpointReady = `${this.baseUrl}/mercadopago/preference`;
-    const webhookReady = `${this.baseUrl}/webhooks/mercadopago`;
+    const displayBase = this.baseUrl || '/api/v1/payments';
+    const endpointReady = `${displayBase}/mercadopago/preference`;
+    const webhookReady = `${displayBase}/webhooks/mercadopago`;
 
-    if (import.meta.env.VITE_PAYMENTS_API_URL) {
+    if (this.baseUrl) {
       try {
         const resp = await fetch(endpointReady, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            title: `Recarga Cartera PULSO (${params.amount} MXN)`,
+            title:
+              params.channel === 'spei'
+                ? `Recarga SPEI PULSO (${params.amount} MXN)`
+                : `Recarga Cartera PULSO (${params.amount} MXN)`,
             quantity: 1,
             currency_id: 'MXN',
             unit_price: params.amount,
             payer: { email: params.userEmail || 'usuario@pulso.mx' },
           }),
         });
-        if (resp.ok) {
-          const json = await resp.json();
+        const json = await resp.json().catch(() => ({}));
+        if (resp.ok && (json.init_point || json.initPointUrl)) {
           return {
             configured: true,
             preferenceId: json.id || json.preferenceId,
@@ -140,8 +156,22 @@ class PaymentService {
             message: 'Preferencia de Mercado Pago creada correctamente.',
           };
         }
+        return {
+          configured: false,
+          endpointReady,
+          webhookReady,
+          message:
+            json?.error ||
+            `El backend respondió HTTP ${resp.status}. Verifica MP_ACCESS_TOKEN en Render.`,
+        };
       } catch {
-        // Fall through to unconfigured message
+        return {
+          configured: false,
+          endpointReady,
+          webhookReady,
+          message:
+            'No se pudo contactar el backend de pagos en Render (puede estar despertando; intenta de nuevo en 10 segundos).',
+        };
       }
     }
 
@@ -151,8 +181,37 @@ class PaymentService {
       endpointReady,
       webhookReady,
       message:
-        'Pasarela Mercado Pago lista para conectar credenciales (VITE_MERCADOPAGO_PUBLIC_KEY + Backend Access Token). Saldo se mantiene en $0.00 MXN.',
+        'Configura VITE_PAYMENTS_API_URL en Render Static Site apuntando a tu Web Service (pulso-igaming-api) para abrir el cobro real de Mercado Pago.',
     };
+  }
+
+  /**
+   * Verifies a returning Mercado Pago Checkout Pro payment directly through the backend server
+   */
+  public async verifyMercadoPagoPayment(
+    paymentId: string
+  ): Promise<MercadoPagoVerificationResponse> {
+    if (!this.baseUrl || !paymentId) {
+      return { approved: false, error: 'Backend no configurado' };
+    }
+    try {
+      const resp = await fetch(
+        `${this.baseUrl}/mercadopago/verify/${encodeURIComponent(paymentId)}`
+      );
+      const json = await resp.json().catch(() => ({}));
+      return {
+        approved: Boolean(json?.approved),
+        newlyCredited: Boolean(json?.newlyCredited),
+        paymentId: json?.paymentId || paymentId,
+        amount: Number(json?.amount || 0),
+        status: json?.status,
+        paymentMethodId: json?.paymentMethodId,
+        externalReference: json?.externalReference,
+        error: json?.error,
+      };
+    } catch {
+      return { approved: false, error: 'Error al verificar pago con el servidor.' };
+    }
   }
 
   /**

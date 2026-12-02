@@ -234,6 +234,111 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.clearInterval(timer);
   }, [syncCryptoRates]);
 
+  // Verify returning Mercado Pago Checkout Pro deposits (?payment_id=...&status=approved)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const paymentId = params.get('payment_id') || params.get('collection_id');
+    const mpStatus = params.get('mp_status') || params.get('status');
+    if (!paymentId && !mpStatus) return;
+
+    const cleanUrl = () => {
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch {
+        // Ignore history errors
+      }
+    };
+
+    if (mpStatus === 'failure') {
+      addToast({
+        type: 'error',
+        title: 'Pago cancelado o rechazado',
+        message: 'Mercado Pago no realizó ningún cargo. Tu saldo sigue intacto.',
+      });
+      cleanUrl();
+      return;
+    }
+
+    if (mpStatus === 'pending' && !paymentId) {
+      addToast({
+        type: 'info',
+        title: 'Pago pendiente de acreditación',
+        message: 'En cuanto se confirme tu transferencia SPEI u OXXO se acreditará tu saldo.',
+      });
+      cleanUrl();
+      return;
+    }
+
+    if (!paymentId) return;
+
+    const creditedKey = 'pulso_v3_mp_credited_ids';
+    const alreadyCreditedIds: string[] = (() => {
+      try {
+        return JSON.parse(window.localStorage.getItem(creditedKey) || '[]');
+      } catch {
+        return [];
+      }
+    })();
+
+    if (alreadyCreditedIds.includes(paymentId)) {
+      cleanUrl();
+      return;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      const verification = await paymentService.verifyMercadoPagoPayment(paymentId);
+      if (cancelled) return;
+
+      if (verification.approved && verification.amount && verification.amount > 0) {
+        const nextIds = [...alreadyCreditedIds, paymentId];
+        try {
+          window.localStorage.setItem(creditedKey, JSON.stringify(nextIds));
+        } catch {
+          // Ignore quota errors
+        }
+
+        const isSpei =
+          verification.paymentMethodId?.toLowerCase().includes('clabe') ||
+          verification.paymentMethodId?.toLowerCase().includes('spei');
+
+        setTransactions((prev) => [
+          {
+            id: generateId('tx'),
+            type: 'deposit',
+            method: isSpei ? 'spei' : 'mercadopago',
+            description: isSpei
+              ? 'Depósito SPEI (Mercado Pago Verificado)'
+              : 'Depósito Mercado Pago Checkout Pro',
+            amount: verification.amount!,
+            status: 'Completado',
+            reference: `MP-${paymentId}`,
+            createdAt: new Date().toLocaleString('es-MX'),
+          },
+          ...prev,
+        ]);
+        setBalance((prev) => Number((prev + verification.amount!).toFixed(2)));
+        addToast({
+          type: 'success',
+          title: `¡Depósito acreditado! +${formatCurrency(verification.amount)}`,
+          message: `Pago verificado con Mercado Pago (ID #${paymentId}).`,
+        });
+      } else if (verification.status === 'pending' || verification.status === 'in_process') {
+        addToast({
+          type: 'info',
+          title: 'Pago en proceso',
+          message: `Mercado Pago reporta estado "${verification.status}". Se acreditará al confirmarse.`,
+        });
+      }
+      cleanUrl();
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [addToast]);
+
   // Subscribe to live real-time odds engine + ESPN API updates
   useEffect(() => {
     const unsubscribe = oddsService.subscribe(
