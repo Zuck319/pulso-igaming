@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: pulso-igaming
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_PAYMENTS_API_URL
+        sync: false
+      - key: VITE_MERCADOPAGO_PUBLIC_KEY
+        sync: false
+      - key: VITE_SPEI_CLABE
+        sync: false
+      - key: VITE_CASINO_RGS_API_URL
+        sync: false
+      - key: VITE_THE_ODDS_API_KEY
+        sync: false
