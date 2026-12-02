@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { secureInt } from '../../../services/slotsService';
+import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
 import type { InHouseGameProps } from './types';
 
@@ -123,6 +124,7 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
 
   const placeChip = (key: BetKey) => {
     if (spinning) return;
+    casinoSounds.chip();
     setBets((prev) => ({
       ...prev,
       [key]: Number(((prev[key] || 0) + selectedChip).toFixed(2)),
@@ -137,6 +139,7 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
     }
     if (!onDebit(totalStake, 'Apuesta Ruleta Europea Pro')) return;
 
+    casinoSounds.chip();
     const snapshot = { ...bets };
     setLastBets(snapshot);
     setSpinning(true);
@@ -145,33 +148,36 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
     const winningNumber = secureInt(0, 36);
     const pocketIndex = WHEEL_NUMBERS.indexOf(winningNumber);
 
-    // Wheel rotates clockwise 4-5 full turns smoothly
     const startWheel = wheelAngleRef.current;
     const wheelDelta = 1440 + secureInt(120, 420);
     const endWheel = startWheel + wheelDelta;
 
-    // Exact world angle of the winning pocket at the end of the spin
     const winningPocketLocalAngle = pocketIndex * POCKET_ANGLE;
     const finalPocketWorldAngle = (endWheel + winningPocketLocalAngle) % 360;
 
-    // Ivory ball orbits counter-clockwise ~7 full turns before dropping into the pocket
     const startBall = ballAngle % 360;
     const targetBall = finalPocketWorldAngle - 360 * 7;
 
     const durationMs = 4600;
     const startTime = performance.now();
+    let lastTickSlot = 0;
 
     const animate = (now: number) => {
       const t = Math.min(1, (now - startTime) / durationMs);
 
-      // Smooth cubic/quartic deceleration
       const wheelEase = 1 - Math.pow(1 - t, 3.4);
       const ballEase = 1 - Math.pow(1 - t, 4.2);
 
       const curWheel = startWheel + (endWheel - startWheel) * wheelEase;
       const curBall = startBall + (targetBall - startBall) * ballEase;
 
-      // Ball stays on outer wooden track (r=136), drops inward at t=0.62..0.90 with realistic pocket bounce
+      // Crisp pocket click sound as ball decelerates
+      const curSlot = Math.floor(Math.abs(curBall) / 36);
+      if (curSlot !== lastTickSlot && t < 0.94) {
+        lastTickSlot = curSlot;
+        casinoSounds.tick(Math.max(0, 4 - t * 4));
+      }
+
       let curRadius = 136;
       if (t > 0.6) {
         const dropT = Math.min(1, (t - 0.6) / 0.34);
@@ -193,7 +199,11 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
         setHistory((prev) => [winningNumber, ...prev].slice(0, 14));
         setLastWin(payout);
         if (payout > 0) {
+          if (payout >= totalStake * 5) casinoSounds.bigWin();
+          else casinoSounds.win();
           onCredit(payout, `Ruleta Europea (#${winningNumber})`);
+        } else {
+          casinoSounds.loss();
         }
         setSpinning(false);
       }

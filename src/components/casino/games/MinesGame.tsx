@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bomb, Diamond, Sparkles } from 'lucide-react';
 import { calculateMinesMultiplier, secureInt } from '../../../services/slotsService';
+import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
 import type { InHouseGameProps } from './types';
 
@@ -49,7 +50,7 @@ export const MinesGame: React.FC<InHouseGameProps> = ({
     }
     if (!onDebit(bet, `Apuesta Minas (${minesCount} minas)`)) return;
 
-    // Cryptographically place unique mines on 0..24
+    casinoSounds.chip();
     const mines = new Set<number>();
     while (mines.size < minesCount) {
       mines.add(secureInt(0, 24));
@@ -71,17 +72,19 @@ export const MinesGame: React.FC<InHouseGameProps> = ({
     setRevealed(nextRevealed);
 
     if (mineIndices.has(index)) {
+      casinoSounds.pop();
       setExplodedIndex(index);
       setPhase('busted');
       return;
     }
 
     const nextSafeCount = safeFound + 1;
+    casinoSounds.tick(Math.min(12, nextSafeCount));
     const totalSafe = 25 - minesCount;
     if (nextSafeCount >= totalSafe) {
-      // Cleared entire board! Auto-cashout max multiplier
       const maxMult = calculateMinesMultiplier(minesCount, nextSafeCount);
       const payout = Number((activeBet * maxMult).toFixed(2));
+      casinoSounds.bigWin();
       onCredit(payout, `Minas 5×5 (${maxMult.toFixed(2)}x)`);
       setWinAmount(payout);
       setPhase('cashed_out');
@@ -91,6 +94,7 @@ export const MinesGame: React.FC<InHouseGameProps> = ({
   const handleCashOut = () => {
     if (phase !== 'playing' || safeFound === 0) return;
     const payout = Number((activeBet * currentMultiplier).toFixed(2));
+    casinoSounds.win();
     onCredit(payout, `Minas 5×5 (${currentMultiplier.toFixed(2)}x)`);
     setWinAmount(payout);
     setPhase('cashed_out');

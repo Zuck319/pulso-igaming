@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { RotateCcw, Shield, Sparkles } from 'lucide-react';
 import { secureInt } from '../../../services/slotsService';
+import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
 import type { InHouseGameProps } from './types';
 
@@ -158,6 +159,7 @@ export const BlackjackGame: React.FC<InHouseGameProps> = ({
 
       if (dTotal > 21 || pTotal > dTotal) {
         const payout = Number((wager * 2).toFixed(2));
+        casinoSounds.win();
         onCredit(payout, 'Blackjack 21 Pro');
         setOutcomeType('win');
         setLastPayout(payout);
@@ -167,11 +169,13 @@ export const BlackjackGame: React.FC<InHouseGameProps> = ({
             : `¡Ganaste ${pTotal} vs ${dTotal}! Pago ${formatCurrency(payout)}`
         );
       } else if (pTotal === dTotal) {
+        casinoSounds.chip();
         onCredit(wager, 'Blackjack 21 Pro (Empate)');
         setOutcomeType('push');
         setLastPayout(wager);
         setOutcomeText(`Empate en ${pTotal} · Apuesta devuelta (${formatCurrency(wager)})`);
       } else {
+        casinoSounds.loss();
         setOutcomeType('loss');
         setLastPayout(0);
         setOutcomeText(`Crupier gana ${dTotal} vs ${pTotal}`);
@@ -188,6 +192,7 @@ export const BlackjackGame: React.FC<InHouseGameProps> = ({
     }
     if (!onDebit(bet, 'Apuesta Blackjack 21 Pro')) return;
 
+    casinoSounds.card();
     const p1 = drawCard(false);
     const d1 = drawCard(false);
     const p2 = drawCard(false);
@@ -211,16 +216,19 @@ export const BlackjackGame: React.FC<InHouseGameProps> = ({
       setPhase('finished');
       if (playerBJ && !dealerBJ) {
         const payout = Number((bet * 2.5).toFixed(2));
+        casinoSounds.bigWin();
         onCredit(payout, 'Blackjack Natural 3:2');
         setOutcomeType('bj');
         setLastPayout(payout);
         setOutcomeText(`¡BLACKJACK NATURAL 3:2! Ganaste ${formatCurrency(payout)}`);
       } else if (playerBJ && dealerBJ) {
+        casinoSounds.chip();
         onCredit(bet, 'Blackjack 21 Pro (Empate)');
         setOutcomeType('push');
         setLastPayout(bet);
         setOutcomeText(`Ambos con Blackjack · Empate (${formatCurrency(bet)} devueltos)`);
       } else {
+        casinoSounds.loss();
         setOutcomeType('loss');
         setOutcomeText('El crupier tiene Blackjack natural (21).');
       }
@@ -232,10 +240,12 @@ export const BlackjackGame: React.FC<InHouseGameProps> = ({
 
   const handleHit = () => {
     if (phase !== 'playing') return;
+    casinoSounds.card();
     const nextCards = [...playerCards, drawCard(false)];
     setPlayerCards(nextCards);
     const score = handValue(nextCards).total;
     if (score > 21) {
+      casinoSounds.loss();
       setDealerCards((prev) => prev.map((c) => ({ ...c, hidden: false })));
       setPhase('finished');
       setOutcomeType('loss');

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Info, Sparkles, Zap } from 'lucide-react';
 import { secureInt } from '../../../services/slotsService';
+import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
 import type { InHouseGameProps } from './types';
 
@@ -44,6 +45,7 @@ const PAYLINES: number[][] = [
   [0, 1, 1, 1, 0],
 ];
 
+const LINE_COLORS = ['#00E676', '#FFB300', '#38BDF8', '#F472B6', '#A855F7'];
 const CHIPS = [1, 5, 10, 25, 50, 100];
 
 function pickSymbol(): SlotSymbol {
@@ -71,6 +73,7 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
   const [freeSpins, setFreeSpins] = useState(0);
   const [lastWin, setLastWin] = useState(0);
   const [winningCells, setWinningCells] = useState<Set<string>>(new Set());
+  const [winningLineIndices, setWinningLineIndices] = useState<number[]>([]);
   const [scatterBonusPopup, setScatterBonusPopup] = useState<number | null>(null);
   const [showPaytable, setShowPaytable] = useState(false);
   const [bannerText, setBannerText] = useState<string>(
@@ -86,7 +89,6 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
     };
   }, []);
 
-  // Count scatters already stopped on non-spinning reels for anticipation glow
   const landedScatters = (() => {
     let count = 0;
     for (let c = 0; c < 5; c++) {
@@ -113,19 +115,20 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
       setFreeSpins((prev) => Math.max(0, prev - 1));
     }
 
+    casinoSounds.chip();
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
 
     const nextGrid = generateGrid();
     setLastWin(0);
     setWinningCells(new Set());
+    setWinningLineIndices([]);
     setScatterBonusPopup(null);
     setReelSpinning([true, true, true, true, true]);
     setBannerText(isFree ? '⚡ Giro Gratis 2x en curso...' : 'Girando rodillos...');
 
-    // Staggered reel stop delays (adds extra anticipation on later reels if 2+ scatters appear!)
     let scattersSoFar = 0;
-    let cumulativeDelay = 300;
+    let cumulativeDelay = 280;
     const stopDelays: number[] = [];
     for (let col = 0; col < 5; col++) {
       const extraAnticipation = scattersSoFar >= 2 ? 320 : 0;
@@ -138,6 +141,9 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
 
     stopDelays.forEach((delay, col) => {
       const t = window.setTimeout(() => {
+        const hasScatterInCol =
+          nextGrid[0][col].isScatter || nextGrid[1][col].isScatter || nextGrid[2][col].isScatter;
+        casinoSounds.tick(hasScatterInCol ? 6 : col);
         setGrid((prev) =>
           prev.map((rowArr, rIdx) =>
             rowArr.map((cell, cIdx) => (cIdx === col ? nextGrid[rIdx][col] : cell))
@@ -148,14 +154,14 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
       timersRef.current.push(t);
     });
 
-    // Final evaluation after reel 5 stops
     const evalTimer = window.setTimeout(() => {
       const multFactor = isFree ? 2 : 1;
       let totalMult = 0;
       const winKeys = new Set<string>();
+      const hitLineIds: number[] = [];
       let linesHit = 0;
 
-      PAYLINES.forEach((line) => {
+      PAYLINES.forEach((line, lineIdx) => {
         const lineSyms = line.map((row, col) => nextGrid[row][col]);
         const baseSym = lineSyms.find((s) => !s.isWild && !s.isScatter) || lineSyms[0];
         if (baseSym.isScatter) return;
@@ -172,6 +178,7 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
 
         if (matchCount >= 3) {
           linesHit += 1;
+          hitLineIds.push(lineIdx);
           const pay =
             matchCount === 5
               ? baseSym.payout5
@@ -201,15 +208,21 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
         totalMult += scatters >= 5 ? 25 : scatters === 4 ? 8 : 2;
         setFreeSpins((prev) => prev + awardedFreeSpins);
         setScatterBonusPopup(scatters);
+        casinoSounds.bigWin();
         const hidePopup = window.setTimeout(() => setScatterBonusPopup(null), 2600);
         timersRef.current.push(hidePopup);
       }
 
       const payout = Number((bet * totalMult * multFactor).toFixed(2));
       setWinningCells(winKeys);
+      setWinningLineIndices(hitLineIds);
       setLastWin(payout);
 
       if (payout > 0) {
+        if (awardedFreeSpins === 0) {
+          if (totalMult >= 5) casinoSounds.bigWin();
+          else casinoSounds.win();
+        }
         onCredit(payout, isFree ? 'Pulso 777 Neon (Giro Gratis 2x)' : 'Pulso 777 Neon');
       }
 
@@ -306,8 +319,44 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
           </div>
         )}
 
-        {/* 5x3 Reels with Staggered Stop & Scatter Anticipation Glow */}
-        <div className="rounded-2xl border-2 border-fuchsia-500/30 bg-[#080A10] p-2.5 sm:p-4 grid grid-cols-5 gap-2 sm:gap-3 shadow-[inset_0_0_30px_rgba(0,0,0,0.85)]">
+        {/* 5x3 Reels with Staggered Stop, Scatter Anticipation Glow & Laser Paylines */}
+        <div className="relative rounded-2xl border-2 border-fuchsia-500/35 bg-[#080A10] p-2.5 sm:p-4 grid grid-cols-5 gap-2 sm:gap-3 shadow-[inset_0_0_30px_rgba(0,0,0,0.85)]">
+          {/* Animated SVG Glowing Laser Paylines */}
+          {!isAnySpinning && winningLineIndices.length > 0 && (
+            <svg
+              viewBox="0 0 500 300"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 z-20 h-full w-full p-4"
+            >
+              {winningLineIndices.map((lineIdx, idx) => {
+                const pts = PAYLINES[lineIdx]
+                  .map((row, col) => `${col * 100 + 50},${row * 100 + 50}`)
+                  .join(' ');
+                const stroke = LINE_COLORS[idx % LINE_COLORS.length];
+                return (
+                  <g key={lineIdx}>
+                    <polyline
+                      points={pts}
+                      fill="none"
+                      stroke={stroke}
+                      strokeWidth="10"
+                      strokeOpacity="0.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <polyline
+                      points={pts}
+                      fill="none"
+                      stroke={stroke}
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+          )}
           {Array.from({ length: 5 }).map((_, col) => {
             const spinningCol = reelSpinning[col];
             const isAnticipating = spinningCol && landedScatters >= 2;

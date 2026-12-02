@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Coins, Plus, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { Coins, Plus, RotateCcw, ShieldCheck, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { casinoSounds } from '../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../utils/formatters';
 import { BaccaratGame } from './games/BaccaratGame';
 import { BalloonPopGame } from './games/BalloonPopGame';
@@ -28,12 +29,19 @@ export const SlotTheaterModal: React.FC = () => {
   } = useApp();
 
   const [demoBalance, setDemoBalance] = useState<number>(1000);
+  const [muted, setMuted] = useState<boolean>(() => casinoSounds.isMuted());
 
   useEffect(() => {
     if (activeCasinoGame) {
       setDemoBalance(1000);
     }
   }, [activeCasinoGame?.id]);
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    casinoSounds.setMuted(next);
+  };
 
   if (!activeCasinoGame) return null;
 
@@ -223,6 +231,15 @@ export const SlotTheaterModal: React.FC = () => {
                   </button>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={toggleMute}
+                title={muted ? 'Activar sonido' : 'Silenciar sonido'}
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#272D38] bg-[#181B20] text-[#9BA3B4] hover:text-white cursor-pointer"
+              >
+                {muted ? <VolumeX className="h-4 w-4 text-[#FF4D5E]" /> : <Volume2 className="h-4 w-4 text-[#00E676]" />}
+              </button>
 
               <button
                 type="button"

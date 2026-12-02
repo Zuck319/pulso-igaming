@@ -1,12 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Flame, Rocket, TrendingUp } from 'lucide-react';
 import { generateCrashPoint } from '../../../services/slotsService';
+import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
 import type { InHouseGameProps } from './types';
 
 type CrashPhase = 'idle' | 'running' | 'crashed' | 'cashed_out';
 
 const CHIPS = [1, 5, 10, 25, 50, 100];
+const STARS = [
+  { x: 80, y: 40, r: 1.4 },
+  { x: 170, y: 75, r: 1.1 },
+  { x: 260, y: 35, r: 1.8 },
+  { x: 350, y: 60, r: 1.2 },
+  { x: 450, y: 42, r: 1.5 },
+  { x: 510, y: 95, r: 1.2 },
+  { x: 130, y: 145, r: 1.0 },
+  { x: 420, y: 135, r: 1.6 },
+];
 
 export const CrashGame: React.FC<InHouseGameProps> = ({
   availableBalance,
@@ -45,6 +56,11 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
     settledRef.current = true;
     stopLoop();
     const payout = Number((activeBetRef.current * currentMult).toFixed(2));
+    if (currentMult >= 3) {
+      casinoSounds.bigWin();
+    } else {
+      casinoSounds.win();
+    }
     onCredit(payout, `Pulso Crash (${currentMult.toFixed(2)}x)`);
     setCashedAt(currentMult);
     setCrashPointDisplay(targetCrashRef.current);
@@ -60,6 +76,7 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
     }
     if (!onDebit(bet, 'Apuesta Pulso Crash')) return;
 
+    casinoSounds.chip();
     stopLoop();
     const crashTarget = generateCrashPoint();
     targetCrashRef.current = crashTarget;
@@ -83,6 +100,7 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
 
       if (current >= crashTarget) {
         settledRef.current = true;
+        casinoSounds.pop();
         setMultiplier(crashTarget);
         setCrashPointDisplay(crashTarget);
         setPhase('crashed');
@@ -97,14 +115,17 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
     rafRef.current = requestAnimationFrame(tick);
   };
 
-  // Build smooth SVG curve path based on current multiplier
   const progress = Math.min(1, Math.log(Math.max(1, multiplier)) / Math.log(12));
-  const endX = 40 + progress * 480;
-  const endY = 230 - Math.pow(progress, 1.35) * 185;
+  const endX = 40 + progress * 470;
+  const endY = 230 - Math.pow(progress, 1.35) * 182;
   const ctrlX = 40 + (endX - 40) * 0.62;
   const ctrlY = 230 - (230 - endY) * 0.12;
   const curvePath = `M 40 230 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
   const areaPath = `${curvePath} L ${endX.toFixed(1)} 230 Z`;
+
+  // Tangent angle at end of quadratic Bezier curve so rocket points smoothly along trajectory
+  const tangentDeg =
+    (Math.atan2(endY - ctrlY, endX - ctrlX) * 180) / Math.PI + 45;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -142,7 +163,10 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
               key={c}
               type="button"
               disabled={phase === 'running'}
-              onClick={() => setBet(c)}
+              onClick={() => {
+                casinoSounds.chip();
+                setBet(c);
+              }}
               className={cn(
                 'rounded-lg border py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer disabled:opacity-40',
                 bet === c
@@ -155,7 +179,6 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
           ))}
         </div>
 
-        {/* Auto Cash Out */}
         <div className="rounded-xl border border-[#252B37] bg-[#0F1115] p-3 space-y-2">
           <label className="flex items-center justify-between text-xs font-bold text-[#CBD3E1] cursor-pointer">
             <span>Auto Cash Out</span>
@@ -187,7 +210,7 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
           <button
             type="button"
             onClick={() => executeCashOut(multiplier)}
-            className="w-full rounded-xl bg-[#FFB300] py-3.5 text-sm font-black text-[#08120C] shadow-[0_8px_24px_rgba(255,179,0,0.4)] hover:brightness-110 transition-all cursor-pointer animate-pulse"
+            className="w-full rounded-xl bg-[#FFB300] py-3.5 text-sm font-black text-[#08120C] shadow-[0_8px_24px_rgba(255,179,0,0.45)] hover:brightness-110 transition-all cursor-pointer"
           >
             RETIRAR · {formatCurrency(activeBetRef.current * multiplier)} ({multiplier.toFixed(2)}x)
           </button>
@@ -203,9 +226,8 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
         )}
       </div>
 
-      {/* Right Live Crash Graph */}
-      <div className="lg:col-span-8 rounded-2xl border border-[#252C38] bg-[#0B0E14] p-4 flex flex-col justify-between min-h-[360px]">
-        {/* Recent Crash History Pills */}
+      {/* Right Space Rocket Graph */}
+      <div className="lg:col-span-8 rounded-2xl border border-[#252C38] bg-[radial-gradient(ellipse_at_bottom_left,#0E2433_0%,#090C12_70%)] p-4 flex flex-col justify-between min-h-[370px]">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2">
           <span className="text-[10px] font-bold uppercase text-[#6E7687] shrink-0 mr-1">
             Historial:
@@ -227,7 +249,6 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
           ))}
         </div>
 
-        {/* SVG Graph */}
         <div className="relative flex-1 flex items-center justify-center">
           <svg viewBox="0 0 560 260" className="w-full h-64">
             <defs>
@@ -235,7 +256,7 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
                 <stop
                   offset="0%"
                   stopColor={phase === 'crashed' ? '#FF4D5E' : '#00E676'}
-                  stopOpacity="0.32"
+                  stopOpacity="0.34"
                 />
                 <stop
                   offset="100%"
@@ -245,7 +266,11 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
               </linearGradient>
             </defs>
 
-            {/* Grid Lines */}
+            {/* Starfield */}
+            {STARS.map((s, idx) => (
+              <circle key={idx} cx={s.x} cy={s.y} r={s.r} fill="#FFFFFF" opacity="0.32" />
+            ))}
+
             {[60, 115, 170, 230].map((y) => (
               <line
                 key={y}
@@ -265,20 +290,31 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
                   d={curvePath}
                   fill="none"
                   stroke={phase === 'crashed' ? '#FF4D5E' : '#00E676'}
-                  strokeWidth="4"
+                  strokeWidth="4.2"
                   strokeLinecap="round"
                 />
-                <circle
-                  cx={endX}
-                  cy={endY}
-                  r="7"
-                  fill={phase === 'crashed' ? '#FF4D5E' : '#00E676'}
-                />
+
+                {phase === 'crashed' ? (
+                  <g transform={`translate(${endX}, ${endY})`}>
+                    <circle r="24" fill="rgba(255,77,94,0.28)" />
+                    <circle r="13" fill="rgba(255,179,0,0.65)" />
+                    <text textAnchor="middle" dominantBaseline="central" fontSize="20">💥</text>
+                  </g>
+                ) : (
+                  <g transform={`translate(${endX}, ${endY}) rotate(${tangentDeg})`}>
+                    {/* Thruster Flame */}
+                    <polygon points="-4,10 0,24 4,10" fill="#FFB300" opacity="0.92" />
+                    {/* Rocket Body */}
+                    <path d="M0 -14 C6 -6 6 5 4 10 L-4 10 C-6 5 -6 -6 0 -14 Z" fill="#FFFFFF" />
+                    <circle cx="0" cy="-2" r="2.5" fill="#00E676" />
+                    <polygon points="-5,5 -10,12 -4,10" fill="#FF4D5E" />
+                    <polygon points="5,5 10,12 4,10" fill="#FF4D5E" />
+                  </g>
+                )}
               </>
             )}
           </svg>
 
-          {/* Center Giant Multiplier */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <div
               className={cn(
@@ -305,7 +341,7 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
             )}
             {phase === 'idle' && (
               <span className="mt-2 text-xs text-[#7D8597] font-semibold">
-                Presiona Despegar para iniciar la ronda
+                Presiona Despegar para lanzar el cohete
               </span>
             )}
           </div>
