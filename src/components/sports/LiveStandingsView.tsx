@@ -137,7 +137,7 @@ export const LiveStandingsView: React.FC<LiveStandingsViewProps> = ({
                   {grp.groupName}
                 </span>
                 <span className="text-[10px] font-mono font-bold text-[#00E676]">
-                  ESPN EN VIVO
+                  EN VIVO
                 </span>
               </div>
 
@@ -190,20 +190,9 @@ export const LiveStandingsView: React.FC<LiveStandingsViewProps> = ({
                           </td>
                           <td className="py-2.5 px-2">
                             <div className="flex items-center gap-2.5 min-w-[140px]">
-                              {row.logo ? (
-                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/95 p-0.5">
-                                  <img
-                                    src={row.logo}
-                                    alt={row.teamName}
-                                    className="h-full w-full object-contain"
-                                    loading="lazy"
-                                  />
-                                </div>
-                              ) : (
-                                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#252B36] text-[9px] font-black text-white">
-                                  {row.shortName}
-                                </div>
-                              )}
+                              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#222834] border border-white/10 text-[9px] font-black text-white">
+                                {(row.shortName || row.teamName.slice(0, 3)).slice(0, 3).toUpperCase()}
+                              </div>
                               <div className="min-w-0">
                                 <span
                                   className={cn(

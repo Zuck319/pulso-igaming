@@ -184,31 +184,29 @@ export const SportsHub: React.FC = () => {
         </div>
       )}
 
-      {/* Spotlight Hero Banner (Real Live or Soonest Real Upcoming Match) */}
+      {/* Clean Minimal Spotlight Banner */}
       {spotlightEvent && selectedSport !== 'horses' && !searchQuery && (
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-3xl border border-[#263230] bg-gradient-to-br from-[#13261E] via-[#171B21] to-[#13161C] p-5 sm:p-6"
+          className="rounded-2xl border border-white/[0.07] bg-[#14171D] p-5"
         >
-          <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[#00E676]/15 blur-3xl" />
-
-          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
             <div className="space-y-3 flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 {spotlightEvent.isLive ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF4D5E]/20 border border-[#FF4D5E]/35 px-2.5 py-0.5 text-[11px] font-extrabold text-[#FF4D5E]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#FF4D5E]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FF4D5E]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D5E] live-dot" />
-                    EN VIVO AHORA MISMO
+                    EN VIVO
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00E676]/15 border border-[#00E676]/35 px-2.5 py-0.5 text-[11px] font-extrabold text-[#00E676]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#00E676]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#00E676]">
                     <CalendarClock className="h-3 w-3" />
-                    PRÓXIMO PARTIDO DESTACADO
+                    DESTACADO
                   </span>
                 )}
-                <span className="text-xs font-semibold text-[#9BA3B4]">{spotlightEvent.league}</span>
-                <span className="font-mono text-xs font-bold text-[#00E676] tabular-nums">
+                <span className="text-xs font-medium text-[#8C95A6]">{spotlightEvent.league}</span>
+                <span className="font-mono text-xs font-semibold text-[#CBD3E1] tabular-nums">
                   {spotlightEvent.isLive
                     ? `${spotlightEvent.period} · ${formatClock(
                         spotlightEvent.minute,
@@ -222,51 +220,49 @@ export const SportsHub: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 <div className="flex items-center gap-2.5">
                   <TeamBadge team={spotlightEvent.home} size="md" />
-                  <span className="font-display text-base sm:text-2xl font-extrabold text-white">
+                  <span className="font-display text-base sm:text-xl font-extrabold text-white">
                     {spotlightEvent.home.name}
                   </span>
                 </div>
 
                 {spotlightEvent.isLive ? (
-                  <div className="rounded-xl bg-[#0F1115]/90 border border-[#28313D] px-3.5 py-1.5 font-mono text-xl sm:text-2xl font-black text-white tabular-nums">
+                  <div className="rounded-xl bg-[#0F1115] border border-white/[0.08] px-3 py-1 font-mono text-lg sm:text-xl font-black text-white tabular-nums">
                     {spotlightEvent.home.score} - {spotlightEvent.away.score}
                   </div>
                 ) : (
-                  <span className="rounded-xl bg-[#0F1115]/80 border border-[#28313D] px-3 py-1 font-mono text-xs font-extrabold text-[#9BA3B4]">
-                    VS
-                  </span>
+                  <span className="font-mono text-xs font-bold text-[#6E7687]">VS</span>
                 )}
 
                 <div className="flex items-center gap-2.5">
                   <TeamBadge team={spotlightEvent.away} size="md" />
-                  <span className="font-display text-base sm:text-2xl font-extrabold text-white">
+                  <span className="font-display text-base sm:text-xl font-extrabold text-white">
                     {spotlightEvent.away.name}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-0.5">
                 <button
                   type="button"
                   onClick={() => setSelectedEventId(spotlightEvent.id)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#00E676] px-4 py-2 text-xs font-extrabold text-[#08120C] shadow-[0_0_20px_rgba(0,230,118,0.3)] hover:bg-[#22F08B] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#00E676] px-4 py-2 text-xs font-extrabold text-[#08120C] hover:bg-[#22F08B] transition-colors cursor-pointer"
                 >
                   <PlayCircle className="h-4 w-4" />
-                  {spotlightEvent.isLive ? 'Ver En Vivo & Cancha 2D' : 'Ver Todos los Mercados'}
+                  {spotlightEvent.isLive ? 'Ver Partido & Cancha' : 'Ver Mercados'}
                 </button>
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#9BA3B4]">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#7D8597]">
                   <Sparkles className="h-3.5 w-3.5 text-[#FFB300]" />
-                  Datos Oficiales ESPN · +{spotlightEvent.marketsCount} mercados
+                  +{spotlightEvent.marketsCount} mercados disponibles
                 </span>
               </div>
             </div>
 
             {/* Instant Main Market Quick Bet Panel */}
-            <div className="xl:w-[320px] shrink-0 rounded-2xl border border-[#27313E] bg-[#0F1115]/80 backdrop-blur-md p-3.5">
-              <div className="flex items-center justify-between text-[11px] font-bold text-[#9BA3B4] mb-2">
+            <div className="xl:w-[310px] shrink-0 rounded-2xl border border-white/[0.06] bg-[#0F1115] p-3.5">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#8C95A6] mb-2">
                 <span>{spotlightEvent.markets[0]?.name}</span>
                 <span className="text-[#00E676] flex items-center gap-1">
-                  <TrendingUp className="h-3 w-3" /> Cuotas Abiertas
+                  <TrendingUp className="h-3 w-3" /> En línea
                 </span>
               </div>
               <div
