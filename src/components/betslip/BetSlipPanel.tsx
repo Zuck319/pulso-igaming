@@ -396,7 +396,7 @@ export const BetSlipPanel: React.FC = () => {
   return (
     <>
       {(activeSection === 'sports' || activeSection === 'standings' || activeSection === 'my_bets') && (
-        <aside className="hidden lg:block w-[300px] xl:w-[320px] shrink-0 sticky top-16 h-[calc(100vh-4rem)]">
+        <aside className="hidden lg:block w-[300px] xl:w-[320px] shrink-0 h-full">
           <BetSlipContent />
         </aside>
       )}

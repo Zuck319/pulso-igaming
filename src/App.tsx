@@ -48,7 +48,7 @@ const AppShell: React.FC = () => {
   }, [currentIndex]);
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-[#19091E] via-[#0A1026] to-[#1D0712] text-[#F3F4F6] flex flex-col">
+    <div className="relative h-[100dvh] overflow-hidden bg-gradient-to-br from-[#19091E] via-[#0A1026] to-[#1D0712] text-[#F3F4F6] flex flex-col">
       {/* Context-Themed Luxury Ambient Background */}
       <div
         aria-hidden="true"
@@ -91,11 +91,11 @@ const AppShell: React.FC = () => {
 
       <Header />
 
-      <div className="relative z-10 flex flex-1 min-h-[calc(100vh-4rem)]">
+      <div className="relative z-10 flex flex-1 min-h-0 overflow-hidden">
         <Sidebar />
 
-        {/* Center Main Stage */}
-        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-12 overflow-x-clip">
+        {/* Center Main Stage (Only this center area scrolls) */}
+        <main className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-clip px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-12">
           <div className="mx-auto max-w-[1080px]">
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div
