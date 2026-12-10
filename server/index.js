@@ -315,13 +315,13 @@ app.post('/wallet/balance-sync', requireAuth, (req, res) => {
 // ============================================================
 // MERCADO PAGO CHECKOUT PRO & WEBHOOK
 // ============================================================
-app.post('/mercadopago/preference', async (req, res) => {
+app.post('/mercadopago/preference', requireAuth, async (req, res) => {
   try {
     if (!MP_ACCESS_TOKEN) {
       return res.status(503).json({ error: 'MP_ACCESS_TOKEN no configurado en Render.' });
     }
 
-    const authUser = extractUserFromRequest(req);
+    const authUser = req.user;
     const rawAmount = Number(req.body?.unit_price ?? req.body?.amount ?? 0);
     if (!Number.isFinite(rawAmount) || rawAmount < 1) {
       return res.status(400).json({ error: 'El monto mínimo permitido es de $1.00 MXN.' });

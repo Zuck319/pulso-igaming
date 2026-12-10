@@ -473,10 +473,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return unsubscribe;
   }, []);
 
-  const openWalletModal = useCallback((tab: 'deposit' | 'withdraw' = 'deposit') => {
-    setWalletModalTab(tab);
-    setWalletModalOpen(true);
-  }, []);
+  const openWalletModal = useCallback(
+    (tab: 'deposit' | 'withdraw' = 'deposit') => {
+      if (!currentUser) {
+        addToast({
+          type: 'info',
+          title: 'Inicia sesión primero',
+          message: 'Crea una cuenta o inicia sesión para depositar o retirar dinero.',
+        });
+        setAuthModalOpen(true);
+        return;
+      }
+      setWalletModalTab(tab);
+      setWalletModalOpen(true);
+    },
+    [currentUser, addToast]
+  );
 
   const closeWalletModal = useCallback(() => {
     setWalletModalOpen(false);

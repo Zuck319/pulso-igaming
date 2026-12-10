@@ -62,6 +62,16 @@ export const WalletModal: React.FC = () => {
   };
 
   const handleMercadoPagoCheckout = async (channel: 'mercadopago' | 'spei' = 'mercadopago') => {
+    if (!currentUser) {
+      addToast({
+        type: 'warning',
+        title: 'Cuenta requerida para depositar',
+        message: 'Inicia sesión o regístrate antes de realizar un depósito.',
+      });
+      closeWalletModal();
+      setAuthModalOpen(true);
+      return;
+    }
     if (amount < 1) {
       addToast({ type: 'warning', title: 'El monto mínimo es de $1.00 MXN' });
       return;
