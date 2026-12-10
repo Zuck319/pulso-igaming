@@ -15,6 +15,7 @@ import { PlinkoGame } from './games/PlinkoGame';
 import { PokerGame } from './games/PokerGame';
 import { PulsoSlotsGame } from './games/PulsoSlotsGame';
 import { RouletteGame } from './games/RouletteGame';
+import { GameStageBackdrop } from './GameStageBackdrop';
 
 export const SlotTheaterModal: React.FC = () => {
   const {
@@ -251,27 +252,31 @@ export const SlotTheaterModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Auto-Fitted Responsive Game Viewport */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 no-scrollbar flex flex-col justify-center">
-            {isReal && balance <= 0 && (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FFB300]/35 bg-[#FFB300]/10 px-4 py-2.5 text-xs text-[#FFE082]">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#FFB300] shrink-0" />
-                  <span>
-                    Tu saldo real está en <strong>$0.00 MXN</strong>. Deposita desde $1.00 MXN con Mercado Pago/SPEI o cambia arriba a <strong>Práctica Gratis</strong> para probar el juego.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openWalletModal('deposit')}
-                  className="rounded-lg bg-[#00E676] px-3 py-1 text-[11px] font-black text-[#08120C] cursor-pointer"
-                >
-                  Depositar Ahora
-                </button>
-              </div>
-            )}
+          {/* Auto-Fitted Responsive Game Viewport with Themed Backdrop */}
+          <div className="relative flex-1 overflow-y-auto p-3 sm:p-5 no-scrollbar flex flex-col justify-center">
+            <GameStageBackdrop engineType={activeCasinoGame.engineType} />
 
-            {renderGameEngine()}
+            <div className="relative z-10 w-full">
+              {isReal && balance <= 0 && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FFB300]/35 bg-[#FFB300]/10 px-4 py-2.5 text-xs text-[#FFE082] backdrop-blur-md">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-[#FFB300] shrink-0" />
+                    <span>
+                      Tu saldo real está en <strong>$0.00 MXN</strong>. Deposita desde $1.00 MXN con Mercado Pago/SPEI o cambia arriba a <strong>Práctica Gratis</strong> para probar el juego.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openWalletModal('deposit')}
+                    className="rounded-lg bg-[#00E676] px-3 py-1 text-[11px] font-black text-[#08120C] cursor-pointer"
+                  >
+                    Depositar Ahora
+                  </button>
+                </div>
+              )}
+
+              {renderGameEngine()}
+            </div>
           </div>
         </motion.div>
       </div>

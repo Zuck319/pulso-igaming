@@ -18,24 +18,28 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
           </defs>
           <rect width="280" height="180" fill="url(#cvRoulBg)" />
           <g transform="translate(140, 90)">
-            <circle r="66" fill="#4B2010" stroke="#F59E0B" strokeWidth="3" />
-            <circle r="54" fill="#111827" stroke="#D97706" strokeWidth="1.5" />
-            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg, i) => (
-              <path
-                key={deg}
-                d="M 0 -53 A 53 53 0 0 1 26.5 -45.9 L 15 -26 A 30 30 0 0 0 0 -30 Z"
-                fill={i === 0 ? '#059669' : i % 2 === 0 ? '#C81E1E' : '#111827'}
-                stroke="#D97706"
-                strokeWidth="0.8"
-                transform={`rotate(${deg})`}
-              />
-            ))}
-            <circle r="30" fill="#171C26" stroke="#F59E0B" strokeWidth="2" />
-            <line x1="-22" y1="0" x2="22" y2="0" stroke="#FBBF24" strokeWidth="3.5" strokeLinecap="round" />
-            <line x1="0" y1="-22" x2="0" y2="22" stroke="#FBBF24" strokeWidth="3.5" strokeLinecap="round" />
-            <circle r="10" fill="#F59E0B" />
+            <g className="anim-roulette-wheel">
+              <circle r="66" fill="#4B2010" stroke="#F59E0B" strokeWidth="3" />
+              <circle r="54" fill="#111827" stroke="#D97706" strokeWidth="1.5" />
+              {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg, i) => (
+                <path
+                  key={deg}
+                  d="M 0 -53 A 53 53 0 0 1 26.5 -45.9 L 15 -26 A 30 30 0 0 0 0 -30 Z"
+                  fill={i === 0 ? '#059669' : i % 2 === 0 ? '#C81E1E' : '#111827'}
+                  stroke="#D97706"
+                  strokeWidth="0.8"
+                  transform={`rotate(${deg})`}
+                />
+              ))}
+              <circle r="30" fill="#171C26" stroke="#F59E0B" strokeWidth="2" />
+              <line x1="-22" y1="0" x2="22" y2="0" stroke="#FBBF24" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="0" y1="-22" x2="0" y2="22" stroke="#FBBF24" strokeWidth="3.5" strokeLinecap="round" />
+              <circle r="10" fill="#F59E0B" />
+            </g>
             {/* Ivory Ball */}
-            <circle cx="34" cy="-31" r="5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
+            <g className="anim-roulette-ball">
+              <circle cx="34" cy="-31" r="5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
+            </g>
           </g>
         </svg>
       );
@@ -64,6 +68,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
                 fontSize="38"
                 fontWeight="900"
                 fontFamily="monospace"
+                className={`anim-slot-reel-${idx + 1}`}
               >
                 7
               </text>
@@ -89,7 +94,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
             <line key={x} x1={x} y1="10" x2={x} y2="170" stroke="#FBBF24" strokeWidth="2.5" strokeDasharray="12 10" opacity="0.55" />
           ))}
           {/* Sleek Top-Down Red Sports Car */}
-          <g transform="translate(184, 34)">
+          <g transform="translate(184, 34)" className="anim-chicken-car">
             <polygon points="8,62 2,78 18,78 14,62" fill="rgba(254,240,138,0.35)" />
             <polygon points="28,62 24,78 40,78 34,62" fill="rgba(254,240,138,0.35)" />
             <rect x="6" y="4" width="30" height="60" rx="8" fill="#EF4444" stroke="rgba(255,255,255,0.25)" />
@@ -98,7 +103,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
             <rect x="26" y="59" width="7" height="3" fill="#FEF08A" />
           </g>
           {/* Cute White Chicken Hopping */}
-          <g transform="translate(76, 72)">
+          <g transform="translate(76, 72)" className="anim-chicken-hop">
             <ellipse cx="22" cy="40" rx="14" ry="4" fill="rgba(0,0,0,0.45)" />
             <ellipse cx="22" cy="24" rx="15" ry="13" fill="#FFFFFF" />
             <path d="M18 8 C18 3, 24 3, 24 8 C27 5, 31 8, 28 13 L18 13 Z" fill="#EF4444" />
@@ -135,8 +140,10 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
           {/* Glowing Orb Trail */}
           <circle cx="136" cy="52" r="4" fill="#00E676" opacity="0.25" />
           <circle cx="148" cy="76" r="5" fill="#00E676" opacity="0.5" />
-          <circle cx="162" cy="100" r="10" fill="rgba(0,230,118,0.28)" />
-          <circle cx="162" cy="100" r="6" fill="#00E676" stroke="#FFFFFF" strokeWidth="1.2" />
+          <g className="anim-plinko-orb">
+            <circle cx="162" cy="100" r="10" fill="rgba(0,230,118,0.28)" />
+            <circle cx="162" cy="100" r="6" fill="#00E676" stroke="#FFFFFF" strokeWidth="1.2" />
+          </g>
           {/* Buckets */}
           {[
             { x: 54, label: '130x', fill: '#FF4D5E' },
@@ -166,13 +173,13 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
           </defs>
           <rect width="280" height="180" fill="url(#cvBjBg)" />
           {/* Card 1: Ace of Spades */}
-          <g transform="translate(88, 34) rotate(-10)">
+          <g transform="translate(88, 34) rotate(-10)" className="anim-bj-card-1">
             <rect width="64" height="92" rx="9" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
             <text x="10" y="22" fill="#0F172A" fontSize="16" fontWeight="900">A</text>
             <text x="32" y="60" textAnchor="middle" fill="#0F172A" fontSize="34">♠</text>
           </g>
           {/* Card 2: King of Hearts */}
-          <g transform="translate(132, 42) rotate(10)">
+          <g transform="translate(132, 42) rotate(10)" className="anim-bj-card-2">
             <rect width="64" height="92" rx="9" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
             <text x="10" y="22" fill="#DC2626" fontSize="16" fontWeight="900">K</text>
             <text x="32" y="60" textAnchor="middle" fill="#DC2626" fontSize="34">♥</text>
@@ -205,11 +212,11 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
             </g>
           ))}
           {/* 2 Hero Pocket Aces */}
-          <g transform="translate(96, 86) rotate(-8)">
+          <g transform="translate(96, 86) rotate(-8)" className="anim-poker-hero-1">
             <rect width="46" height="64" rx="7" fill="#FFFFFF" stroke="#FFB300" strokeWidth="2" />
             <text x="23" y="42" textAnchor="middle" fill="#0F172A" fontSize="22" fontWeight="900">A♠</text>
           </g>
-          <g transform="translate(138, 86) rotate(8)">
+          <g transform="translate(138, 86) rotate(8)" className="anim-poker-hero-2">
             <rect width="46" height="64" rx="7" fill="#FFFFFF" stroke="#FFB300" strokeWidth="2" />
             <text x="23" y="42" textAnchor="middle" fill="#DC2626" fontSize="22" fontWeight="900">A♥</text>
           </g>
@@ -227,13 +234,13 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
           </defs>
           <rect width="280" height="180" fill="url(#cvBacBg)" />
           {/* Player Side Card */}
-          <g transform="translate(56, 46) rotate(-6)">
+          <g transform="translate(56, 46) rotate(-6)" className="anim-bac-left">
             <rect width="58" height="82" rx="8" fill="#FFFFFF" />
             <text x="29" y="52" textAnchor="middle" fill="#0F172A" fontSize="28" fontWeight="900">9♣</text>
           </g>
           <text x="140" y="94" textAnchor="middle" fill="#FFB300" fontSize="16" fontWeight="900">VS</text>
           {/* Banker Side Card */}
-          <g transform="translate(166, 46) rotate(6)">
+          <g transform="translate(166, 46) rotate(6)" className="anim-bac-right">
             <rect width="58" height="82" rx="8" fill="#FFFFFF" />
             <text x="29" y="52" textAnchor="middle" fill="#DC2626" fontSize="28" fontWeight="900">8♦</text>
           </g>
@@ -258,13 +265,15 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
             </radialGradient>
           </defs>
           <rect width="280" height="180" fill="url(#cvBalBg)" />
-          <ellipse cx="132" cy="76" rx="44" ry="52" fill="url(#cvBal)" />
-          <ellipse cx="114" cy="56" rx="10" ry="20" fill="rgba(255,255,255,0.28)" transform="rotate(-18 114 56)" />
-          <polygon points="127,128 137,128 132,136" fill="#E11D48" />
+          <g className="anim-balloon-float">
+            <ellipse cx="132" cy="76" rx="44" ry="52" fill="url(#cvBal)" />
+            <ellipse cx="114" cy="56" rx="10" ry="20" fill="rgba(255,255,255,0.28)" transform="rotate(-18 114 56)" />
+            <polygon points="127,128 137,128 132,136" fill="#E11D48" />
+            <text x="132" y="83" textAnchor="middle" fill="#FFFFFF" fontSize="18" fontWeight="900" fontFamily="monospace">
+              8.4x
+            </text>
+          </g>
           <path d="M132 136 Q152 156 188 152" fill="none" stroke="#64748B" strokeWidth="3.5" strokeLinecap="round" />
-          <text x="132" y="83" textAnchor="middle" fill="#FFFFFF" fontSize="18" fontWeight="900" fontFamily="monospace">
-            8.4x
-          </text>
           {/* Mini Air Pump */}
           <rect x="188" y="114" width="22" height="44" rx="4" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
           <rect x="182" y="100" width="34" height="7" rx="3.5" fill="#FFB300" />
@@ -279,7 +288,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
           <path d="M26 146 Q140 138 228 42 L228 146 Z" fill="rgba(0,230,118,0.16)" />
           <path d="M26 146 Q140 138 228 42" fill="none" stroke="#00E676" strokeWidth="4" strokeLinecap="round" />
           {/* Rocket */}
-          <g transform="translate(228, 42) rotate(42)">
+          <g transform="translate(228, 42) rotate(42)" className="anim-crash-rocket">
             <polygon points="-4,10 0,24 4,10" fill="#FFB300" />
             <path d="M0 -14 C6 -6 6 5 4 10 L-4 10 C-6 5 -6 -6 0 -14 Z" fill="#FFFFFF" />
             <circle cx="0" cy="-2" r="2.5" fill="#00E676" />
@@ -316,6 +325,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
                     <polygon
                       points={`${x + 18},${y + 8} ${x + 28},${y + 16} ${x + 18},${y + 28} ${x + 8},${y + 16}`}
                       fill="#00E676"
+                      className="anim-mines-gem"
                     />
                   )}
                   {isBomb && (
@@ -334,7 +344,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
         <svg viewBox="0 0 280 180" className="w-full h-full">
           <rect width="280" height="180" fill="#0B1929" />
           {/* Die 1 */}
-          <g transform="translate(78, 38) rotate(-10)">
+          <g transform="translate(78, 38) rotate(-10)" className="anim-dice-1">
             <rect width="58" height="58" rx="12" fill="#FFFFFF" />
             {[
               [16, 16], [42, 16], [16, 29], [42, 29], [16, 42], [42, 42],
@@ -343,7 +353,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({ engineType }) => {
             ))}
           </g>
           {/* Die 2 */}
-          <g transform="translate(148, 44) rotate(12)">
+          <g transform="translate(148, 44) rotate(12)" className="anim-dice-2">
             <rect width="58" height="58" rx="12" fill="#00E676" />
             {[
               [16, 16], [42, 16], [29, 29], [16, 42], [42, 42],

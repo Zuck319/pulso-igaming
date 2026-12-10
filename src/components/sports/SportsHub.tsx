@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, Search } from 'lucide-react';
+import { RefreshCw, Search, Trophy } from 'lucide-react';
 import { SPORT_CATEGORIES } from '../../data/sportsData';
 import { useApp } from '../../context/AppContext';
 import { cn } from '../../utils/formatters';
@@ -108,40 +108,51 @@ export const SportsHub: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Clean Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            {currentSportLabel}
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#6B7280]">
-            {liveEvents.length} en vivo · {upcomingEvents.length} próximos
-          </p>
-        </div>
+      {/* Stadium Sportsbook Header */}
+      <div className="relative overflow-hidden rounded-2xl border border-[#10B981]/20 bg-gradient-to-br from-[#0D1917] via-[#10141C] to-[#0C1016] p-5 sm:p-6 shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.18)_0%,transparent_70%)] blur-2xl"
+        />
 
-        <div className="flex items-center gap-2">
-          {feedTab !== 'standings' && selectedSport !== 'horses' && (
-            <div className="relative flex-1 sm:w-60">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B7280]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar equipo o liga..."
-                className="w-full rounded-lg border border-white/[0.07] bg-[#11141A] pl-8 pr-3 py-2 text-xs text-white placeholder-[#6B7280] focus:border-white/[0.2] focus:outline-none"
-              />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#34D399] mb-2">
+              <Trophy className="h-3 w-3" />
+              PULSO ARENA EN VIVO
             </div>
-          )}
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              {currentSportLabel}
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-[#9CA3AF]">
+              <span className="text-[#10B981] font-semibold">{liveEvents.length} en vivo</span> · {upcomingEvents.length} próximos
+            </p>
+          </div>
 
-          <button
-            type="button"
-            disabled={apiStatus.isSyncing}
-            onClick={() => void syncAllApis()}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-[#11141A] text-[#9CA3AF] hover:text-white hover:border-white/[0.16] transition-colors cursor-pointer"
-            title="Actualizar marcadores"
-          >
-            <RefreshCw className={cn('h-3.5 w-3.5', apiStatus.isSyncing && 'animate-spin text-[#10B981]')} />
-          </button>
+          <div className="flex items-center gap-2">
+            {feedTab !== 'standings' && selectedSport !== 'horses' && (
+              <div className="relative flex-1 sm:w-64">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#9CA3AF]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar equipo o liga..."
+                  className="w-full rounded-xl border border-white/[0.09] bg-[#0B0D13]/90 pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-[#6B7280] focus:border-[#10B981]/50 focus:outline-none transition-colors"
+                />
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={apiStatus.isSyncing}
+              onClick={() => void syncAllApis()}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.09] bg-[#0B0D13]/90 text-[#9CA3AF] hover:text-white hover:border-[#10B981]/40 transition-colors cursor-pointer"
+              title="Actualizar marcadores"
+            >
+              <RefreshCw className={cn('h-4 w-4', apiStatus.isSyncing && 'animate-spin text-[#10B981]')} />
+            </button>
+          </div>
         </div>
       </div>
 

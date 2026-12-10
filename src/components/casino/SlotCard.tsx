@@ -36,29 +36,31 @@ export const SlotCard: React.FC<SlotCardProps> = ({ game, onPlay }) => {
           )}
         </div>
 
-        {/* Hover Action */}
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-[#080A0F]/80 opacity-0 group-hover:opacity-100 backdrop-blur-[3px] transition-opacity duration-200 p-4">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onPlay(game, 'real');
-            }}
-            className="w-full max-w-[168px] flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4A853] to-[#E6C06E] py-2.5 text-xs font-bold text-[#0A0C10] shadow-[0_4px_18px_rgba(212,168,83,0.35)] hover:brightness-110 transition-all cursor-pointer"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            Jugar Ahora
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onPlay(game, 'demo');
-            }}
-            className="w-full max-w-[168px] rounded-xl border border-white/15 bg-white/[0.07] py-1.5 text-[11px] font-medium text-white hover:bg-white/[0.14] transition-colors cursor-pointer"
-          >
-            Práctica gratis
-          </button>
+        {/* Hover Action Bar (bottom-anchored so hover animation remains visible) */}
+        <div className="absolute inset-0 z-10 flex items-end justify-center bg-gradient-to-t from-[#080A0F]/95 via-[#080A0F]/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 p-3">
+          <div className="flex w-full items-center gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onPlay(game, 'real');
+              }}
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4A853] to-[#E6C06E] py-2 text-xs font-bold text-[#0A0C10] shadow-[0_4px_18px_rgba(212,168,83,0.4)] hover:brightness-110 transition-all cursor-pointer"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" />
+              Jugar
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onPlay(game, 'demo');
+              }}
+              className="flex-1 rounded-xl border border-white/20 bg-[#0E121A]/85 backdrop-blur-md py-2 text-[11px] font-semibold text-white hover:bg-white/[0.16] transition-colors cursor-pointer"
+            >
+              Práctica
+            </button>
+          </div>
         </div>
       </div>
 
