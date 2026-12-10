@@ -318,3 +318,43 @@ export interface ToastNotification {
   title: string;
   message?: string;
 }
+
+export type UserRole = 'admin' | 'user';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  username?: string;
+  email: string;
+  role: UserRole;
+  balance: number;
+  totalDeposited?: number;
+  createdAt?: string;
+}
+
+export interface WithdrawalRequest {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  beneficiaryName: string;
+  clabe: string;
+  amount: number;
+  status: 'pendiente' | 'pagado' | 'rechazado';
+  adminNote?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface AdminOverview {
+  summary: {
+    totalUsers: number;
+    pendingCount: number;
+    pendingAmountMxn: number;
+    paidCount: number;
+    paidAmountMxn: number;
+    verifiedDepositsCount: number;
+  };
+  withdrawals: WithdrawalRequest[];
+  users: AuthUser[];
+}

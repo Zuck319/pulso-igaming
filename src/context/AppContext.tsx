@@ -1,8 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { authService } from '../services/authService';
 import { oddsService } from '../services/oddsService';
 import { paymentService } from '../services/paymentService';
 import type {
   ApiFeedStatus,
+  AuthUser,
   BetSlipSelection,
   CasinoGame,
   HorseRace,
@@ -15,7 +17,7 @@ import type {
 } from '../types';
 import { formatCurrency, generateId } from '../utils/formatters';
 
-export type MainSection = 'sports' | 'standings' | 'casino' | 'my_bets' | 'history';
+export type MainSection = 'sports' | 'standings' | 'casino' | 'my_bets' | 'history' | 'admin';
 
 const STORAGE_KEYS = {
   balance: 'pulso_v3_balance',
@@ -93,6 +95,15 @@ interface AppContextValue {
   closeCasinoGame: () => void;
   setActiveCasinoMode: (mode: 'real' | 'demo') => void;
 
+  // Auth & Roles
+  currentUser: AuthUser | null;
+  authModalOpen: boolean;
+  setAuthModalOpen: (open: boolean) => void;
+  loginUser: (params: { email: string; password: string }) => Promise<{ ok: boolean; error?: string }>;
+  registerUser: (params: { name: string; email: string; password: string }) => Promise<{ ok: boolean; error?: string }>;
+  logoutUser: () => void;
+  refreshUserSession: () => Promise<void>;
+
   // Notifications
   toasts: ToastNotification[];
   addToast: (toast: Omit<ToastNotification, 'id'>) => void;
@@ -144,6 +155,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     readStorage<WalletTransaction[]>(STORAGE_KEYS.transactions, [])
   );
 
+  // Auth & Role State
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
   // Sync wallet, bets, transactions & betSlip to localStorage
   useEffect(() => {
     try {
@@ -192,6 +207,71 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const refreshUserSession = useCallback(async () => {
+    const me = await authService.fetchMe();
+    if (me?.user) {
+      setCurrentUser(me.user);
+      setBalance(me.user.balance);
+      if (Array.isArray(me.transactions) && me.transactions.length > 0) {
+        setTransactions(me.transactions);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshUserSession();
+  }, [refreshUserSession]);
+
+  const loginUser = useCallback(
+    async (params: { email: string; password: string }) => {
+      const res = await authService.login(params);
+      if (res.ok && res.user) {
+        setCurrentUser(res.user);
+        setBalance(res.user.balance);
+        if (res.transactions) setTransactions(res.transactions);
+        addToast({
+          type: 'success',
+          title: `Bienvenido, ${res.user.name}`,
+          message:
+            res.user.role === 'admin'
+              ? 'Sesión de Administrador activa. Ya puedes abrir el Panel Admin.'
+              : 'Sesión iniciada correctamente.',
+        });
+        return { ok: true };
+      }
+      return { ok: false, error: res.error };
+    },
+    [addToast]
+  );
+
+  const registerUser = useCallback(
+    async (params: { name: string; email: string; password: string }) => {
+      const res = await authService.register(params);
+      if (res.ok && res.user) {
+        setCurrentUser(res.user);
+        setBalance(res.user.balance);
+        setTransactions([]);
+        addToast({
+          type: 'success',
+          title: `Cuenta creada · ${res.user.name}`,
+          message: 'Ya puedes depositar con Mercado Pago / SPEI y solicitar retiros.',
+        });
+        return { ok: true };
+      }
+      return { ok: false, error: res.error };
+    },
+    [addToast]
+  );
+
+  const logoutUser = useCallback(() => {
+    authService.logout();
+    setCurrentUser(null);
+    setBalance(0);
+    setTransactions([]);
+    setActiveSection('sports');
+    addToast({ type: 'info', title: 'Sesión cerrada' });
+  }, [addToast]);
 
   const syncCryptoRates = useCallback(async () => {
     const rates = await paymentService.fetchLiveCryptoRates();
@@ -410,6 +490,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const adjustWalletForCasino = useCallback(
     (delta: number, gameTitle: string, isWin = false) => {
       setBalance((prev) => Number(Math.max(0, prev + delta).toFixed(2)));
+      void authService.syncBalanceDelta({
+        delta,
+        description: isWin ? `Premio Casino · ${gameTitle}` : `Apuesta Casino · ${gameTitle}`,
+        type: 'casino',
+      });
       if (isWin && delta > 0) {
         setTransactions((prev) => [
           {
@@ -699,6 +784,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toasts,
       addToast,
       dismissToast,
+      currentUser,
+      authModalOpen,
+      setAuthModalOpen,
+      loginUser,
+      registerUser,
+      logoutUser,
+      refreshUserSession,
     }),
     [
       activeSection,
@@ -738,6 +830,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toasts,
       addToast,
       dismissToast,
+      currentUser,
+      authModalOpen,
+      loginUser,
+      registerUser,
+      logoutUser,
+      refreshUserSession,
     ]
   );
 

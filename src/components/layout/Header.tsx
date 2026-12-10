@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, EyeOff, PanelLeftClose, PanelLeftOpen, Plus, SlidersHorizontal } from 'lucide-react';
+import { Eye, EyeOff, LogIn, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Shield, SlidersHorizontal } from 'lucide-react';
 import { useApp, type MainSection } from '../../context/AppContext';
 import { cn, formatCurrency } from '../../utils/formatters';
 
@@ -19,6 +19,9 @@ export const Header: React.FC = () => {
     oddsFormat,
     setOddsFormat,
     setApiModalOpen,
+    currentUser,
+    setAuthModalOpen,
+    logoutUser,
   } = useApp();
 
   const liveCount = events.filter((e) => e.isLive).length;
@@ -36,6 +39,7 @@ export const Header: React.FC = () => {
     { id: 'casino', label: 'Casino' },
     { id: 'standings', label: 'Tablas' },
     { id: 'my_bets', label: 'Apuestas', badge: openBetsCount > 0 ? openBetsCount : undefined },
+    ...(currentUser?.role === 'admin' ? [{ id: 'admin' as MainSection, label: 'Admin' }] : []),
   ];
 
   return (
@@ -75,12 +79,13 @@ export const Header: React.FC = () => {
                   type="button"
                   onClick={() => handleNav(item.id)}
                   className={cn(
-                    'relative flex items-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer',
+                    'relative flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer',
                     active
                       ? 'text-white bg-white/[0.07]'
                       : 'text-[#9CA3AF] hover:text-white hover:bg-white/[0.03]'
                   )}
                 >
+                  {item.id === 'admin' && <Shield className="h-3.5 w-3.5 text-[#10B981]" />}
                   <span>{item.label}</span>
                   {item.badge !== undefined && (
                     <span
@@ -98,8 +103,8 @@ export const Header: React.FC = () => {
           </nav>
         </div>
 
-        {/* Right: Quiet Balance + Single Deposit CTA + Utility */}
-        <div className="flex items-center gap-2.5">
+        {/* Right: Quiet Balance + Deposit + Auth */}
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setOddsFormat(oddsFormat === 'decimal' ? 'american' : 'decimal')}
@@ -142,22 +147,52 @@ export const Header: React.FC = () => {
               className="inline-flex items-center gap-1 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#06130E] hover:bg-[#34D399] transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-              <span>Depositar</span>
+              <span className="hidden xs:inline">Depositar</span>
             </button>
           </div>
+
+          {currentUser ? (
+            <div className="flex items-center gap-1.5">
+              {currentUser.role === 'admin' && (
+                <button
+                  type="button"
+                  onClick={() => handleNav('admin')}
+                  className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#10B981] hover:bg-[#10B981]/20 cursor-pointer"
+                >
+                  <Shield className="h-3 w-3" />
+                  Admin
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={logoutUser}
+                title={`Cerrar sesión (${currentUser.name})`}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.06] text-[#9CA3AF] hover:text-white hover:border-white/[0.15] transition-colors cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white hover:bg-white/[0.1] transition-colors cursor-pointer"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Entrar</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Mobile Clean 2-Tab Bar */}
+      {/* Mobile Clean Tab Bar */}
       <div className="flex md:hidden items-center gap-2 border-t border-white/[0.05] px-4 py-2">
         <button
           type="button"
           onClick={() => handleNav('sports')}
           className={cn(
             'flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors',
-            activeSection === 'sports'
-              ? 'bg-white/[0.1] text-white'
-              : 'text-[#9CA3AF]'
+            activeSection === 'sports' ? 'bg-white/[0.1] text-white' : 'text-[#9CA3AF]'
           )}
         >
           Deportes
@@ -167,13 +202,23 @@ export const Header: React.FC = () => {
           onClick={() => handleNav('casino')}
           className={cn(
             'flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors',
-            activeSection === 'casino'
-              ? 'bg-white/[0.1] text-white'
-              : 'text-[#9CA3AF]'
+            activeSection === 'casino' ? 'bg-white/[0.1] text-white' : 'text-[#9CA3AF]'
           )}
         >
           Casino
         </button>
+        {currentUser?.role === 'admin' && (
+          <button
+            type="button"
+            onClick={() => handleNav('admin')}
+            className={cn(
+              'flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors',
+              activeSection === 'admin' ? 'bg-[#10B981]/20 text-[#10B981]' : 'text-[#10B981]/80'
+            )}
+          >
+            Admin
+          </button>
+        )}
       </div>
     </header>
   );

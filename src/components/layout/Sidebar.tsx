@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, Dices, History, ReceiptText, Trophy } from 'lucide-react';
+import { BarChart3, Dices, History, ReceiptText, Shield, Trophy } from 'lucide-react';
 import { SPORT_CATEGORIES } from '../../data/sportsData';
 import { useApp } from '../../context/AppContext';
 import type { SportId } from '../../types';
@@ -16,6 +16,7 @@ export const Sidebar: React.FC = () => {
     events,
     races,
     bets,
+    currentUser,
   } = useApp();
 
   const openBetsCount = bets.filter((b) => b.status === 'open').length;
@@ -172,6 +173,26 @@ export const Sidebar: React.FC = () => {
               <History className={cn('h-4 w-4 text-[#9CA3AF]', sidebarCollapsed && 'mx-auto')} />
               {!sidebarCollapsed && <span>Historial</span>}
             </button>
+
+            {currentUser?.role === 'admin' && (
+              <button
+                type="button"
+                onClick={() => setActiveSection('admin')}
+                title={sidebarCollapsed ? 'Panel Admin' : undefined}
+                className={cn(
+                  'relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors cursor-pointer',
+                  activeSection === 'admin'
+                    ? 'bg-[#10B981]/12 text-[#10B981] font-semibold'
+                    : 'text-[#10B981]/80 hover:bg-white/[0.03] hover:text-[#10B981] font-medium'
+                )}
+              >
+                {activeSection === 'admin' && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[2px] rounded-r bg-[#10B981]" />
+                )}
+                <Shield className={cn('h-4 w-4', sidebarCollapsed && 'mx-auto')} />
+                {!sidebarCollapsed && <span>Panel Admin</span>}
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -1,5 +1,7 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { AdminWithdrawalsView } from './components/admin/AdminWithdrawalsView';
+import { AuthModal } from './components/auth/AuthModal';
 import { BetSlipPanel } from './components/betslip/BetSlipPanel';
 import { CasinoHub } from './components/casino/CasinoHub';
 import { SlotTheaterModal } from './components/casino/SlotTheaterModal';
@@ -41,6 +43,7 @@ const AppShell: React.FC = () => {
                 {activeSection === 'casino' && <CasinoHub />}
                 {activeSection === 'my_bets' && <MyBetsView />}
                 {activeSection === 'history' && <TransactionHistoryView />}
+                {activeSection === 'admin' && <AdminWithdrawalsView />}
               </motion.div>
             </AnimatePresence>
 
@@ -64,6 +67,7 @@ const AppShell: React.FC = () => {
       <MobileNav />
       <SlotTheaterModal />
       <WalletModal />
+      <AuthModal />
       <ApiStatusModal />
       <ToastContainer />
     </div>

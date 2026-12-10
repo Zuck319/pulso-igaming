@@ -1,5 +1,6 @@
 import type { PaymentMethod, WalletTransaction } from '../types';
 import { generateId } from '../utils/formatters';
+import { authService } from './authService';
 
 /**
  * Production-Ready Payment Gateway Service (Mercado Pago & SPEI México)
@@ -132,7 +133,7 @@ class PaymentService {
       try {
         const resp = await fetch(endpointReady, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authService.getAuthHeaders(),
           body: JSON.stringify({
             title:
               params.channel === 'spei'

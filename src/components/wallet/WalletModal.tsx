@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { authService } from '../../services/authService';
 import { paymentService } from '../../services/paymentService';
 import { cn, formatCurrency } from '../../utils/formatters';
 
@@ -28,6 +29,9 @@ export const WalletModal: React.FC = () => {
     balance,
     addTransactionAndAdjustBalance,
     addToast,
+    currentUser,
+    setAuthModalOpen,
+    refreshUserSession,
   } = useApp();
 
   const [tab, setTab] = useState<'deposit' | 'withdraw'>(walletModalTab);
@@ -37,6 +41,7 @@ export const WalletModal: React.FC = () => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [trackingKey, setTrackingKey] = useState('');
   const [withdrawClabe, setWithdrawClabe] = useState('');
+  const [withdrawName, setWithdrawName] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   React.useEffect(() => {
@@ -114,31 +119,51 @@ export const WalletModal: React.FC = () => {
   };
 
   const handleWithdraw = async () => {
+    if (!currentUser) {
+      addToast({
+        type: 'info',
+        title: 'Inicia sesión para retirar',
+        message: 'Necesitas una cuenta registrada para solicitar un retiro SPEI.',
+      });
+      closeWalletModal();
+      setAuthModalOpen(true);
+      return;
+    }
     if (balance <= 0) {
       addToast({ type: 'warning', title: 'Tu saldo disponible es $0.00 MXN' });
       return;
     }
-    if (amount < 100 || amount > balance) {
-      addToast({ type: 'warning', title: 'Verifica el monto a retirar' });
+    if (amount < 10 || amount > balance) {
+      addToast({ type: 'warning', title: 'El retiro mínimo es $10 MXN y no puede superar tu saldo' });
       return;
     }
     if (withdrawClabe.replace(/\D/g, '').length !== 18) {
       addToast({ type: 'warning', title: 'Ingresa una CLABE válida de 18 dígitos' });
       return;
     }
+    if ((withdrawName.trim() || currentUser.name).length < 3) {
+      addToast({ type: 'warning', title: 'Ingresa el nombre del titular de la cuenta' });
+      return;
+    }
     setProcessing(true);
+    setStatusMessage(null);
     try {
-      const res = await paymentService.requestRealWithdrawal({
-        method: 'spei',
+      const res = await authService.requestSpeiWithdrawal({
         amount,
         clabeDestination: withdrawClabe.trim(),
+        beneficiaryName: withdrawName.trim() || currentUser.name,
       });
-      if (res.ok && res.transaction) {
-        addTransactionAndAdjustBalance(res.transaction);
-        addToast({ type: 'success', title: 'Retiro SPEI en proceso' });
+      if (res.ok) {
+        await refreshUserSession();
+        addToast({
+          type: 'success',
+          title: 'Solicitud de retiro SPEI enviada',
+          message: `Tu retiro de ${formatCurrency(amount)} está en revisión para transferencia SPEI.`,
+        });
+        setWithdrawClabe('');
         closeWalletModal();
       } else {
-        setStatusMessage(res.message);
+        setStatusMessage(res.error || 'No se pudo procesar el retiro.');
       }
     } finally {
       setProcessing(false);
@@ -450,6 +475,35 @@ export const WalletModal: React.FC = () => {
             ) : (
               /* WITHDRAWAL TAB (SPEI) */
               <div className="space-y-4">
+                {!currentUser && (
+                  <div className="rounded-xl border border-white/[0.08] bg-[#0A0C10] p-3.5 flex items-center justify-between gap-3 text-xs">
+                    <span className="text-[#9CA3AF]">Inicia sesión para solicitar retiros a tu CLABE.</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeWalletModal();
+                        setAuthModalOpen(true);
+                      }}
+                      className="shrink-0 rounded-lg bg-[#10B981] px-3 py-1.5 font-semibold text-[#06130E] cursor-pointer"
+                    >
+                      Entrar
+                    </button>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-[#9BA3B4]">
+                    Nombre del Titular de la Cuenta
+                  </label>
+                  <input
+                    type="text"
+                    value={withdrawName}
+                    onChange={(e) => setWithdrawName(e.target.value)}
+                    placeholder={currentUser?.name || 'Nombre completo del beneficiario'}
+                    className="w-full rounded-2xl border border-[#2A313E] bg-[#0F1115] px-4 py-3 text-sm text-white placeholder-[#565E70] focus:border-[#00E676] focus:outline-none"
+                  />
+                </div>
+
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-[#9BA3B4]">
                     CLABE Interbancaria Destino (18 dígitos)
@@ -466,14 +520,14 @@ export const WalletModal: React.FC = () => {
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-[#9BA3B4]">Monto a Retirar (MXN)</label>
+                    <label className="text-xs font-bold text-[#9BA3B4]">Monto a Retirar (Mín. $10 MXN)</label>
                     <span className="text-[11px] font-mono text-[#7D8597]">
                       Disponible: {formatCurrency(balance)}
                     </span>
                   </div>
                   <input
                     type="number"
-                    min={100}
+                    min={10}
                     max={balance}
                     value={amount || ''}
                     onChange={(e) => setAmount(Math.max(0, Number(e.target.value)))}
@@ -481,15 +535,22 @@ export const WalletModal: React.FC = () => {
                   />
                 </div>
 
+                {statusMessage && (
+                  <div className="flex items-start gap-2 rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 p-3 text-xs text-[#FCA5A5]">
+                    <Info className="h-4 w-4 shrink-0 mt-0.5" />
+                    <p>{statusMessage}</p>
+                  </div>
+                )}
+
                 <button
                   type="button"
                   disabled={processing || balance <= 0}
-                  onClick={handleWithdraw}
+                  onClick={() => void handleWithdraw()}
                   className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-black text-[#08120C] hover:bg-[#E5E7EB] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {balance <= 0
                     ? 'Sin saldo disponible ($0.00 MXN)'
-                    : `Retirar ${formatCurrency(amount)} por SPEI`}
+                    : `Solicitar Retiro ${formatCurrency(amount)} por SPEI`}
                 </button>
               </div>
             )}
