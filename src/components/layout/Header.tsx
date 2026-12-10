@@ -44,7 +44,7 @@ export const Header: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#0A0C10]/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#090B11]/90 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6 gap-4">
         {/* Left: Minimal Brand + Clean Nav */}
         <div className="flex items-center gap-6 min-w-0">
@@ -52,7 +52,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => setSidebarCollapsed((c) => !c)}
-              className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] hover:text-white hover:bg-white/[0.05] transition-colors cursor-pointer"
+              className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               title={sidebarCollapsed ? 'Expandir menú' : 'Colapsar menú'}
             >
               {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
@@ -61,9 +61,9 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => handleNav('sports')}
-              className="flex items-center gap-2 cursor-pointer"
+              className="flex items-center gap-2.5 cursor-pointer group"
             >
-              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#10B981] to-[#D4A853] shadow-[0_0_10px_rgba(16,185,129,0.65)] group-hover:scale-110 transition-transform" />
               <span className="font-display text-lg font-extrabold tracking-tight text-white">
                 PULSO
               </span>
@@ -88,7 +88,12 @@ export const Header: React.FC = () => {
                     <motion.span
                       layoutId="headerActivePill"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-lg bg-white/[0.08]"
+                      className={cn(
+                        'absolute inset-0 rounded-lg border',
+                        item.id === 'casino'
+                          ? 'bg-gradient-to-r from-[#D4A853]/18 to-[#D4A853]/6 border-[#D4A853]/30 shadow-[0_0_16px_rgba(212,168,83,0.12)]'
+                          : 'bg-white/[0.08] border-white/[0.08]'
+                      )}
                     />
                   )}
                   {item.id === 'admin' && <Shield className="relative z-10 h-3.5 w-3.5 text-[#10B981]" />}

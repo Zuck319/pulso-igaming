@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search } from 'lucide-react';
+import { Crown, Search, Sparkles } from 'lucide-react';
 import { SLOT_CATEGORIES } from '../../data/casinoData';
 import { useApp } from '../../context/AppContext';
 import { slotsService } from '../../services/slotsService';
@@ -24,31 +24,43 @@ export const CasinoHub: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Editorial Minimal Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Casino
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#6B7280]">
-            11 juegos originales PULSO · Apuestas desde $1.00 MXN o Práctica Gratis
-          </p>
-        </div>
+      {/* Luxury Casino Lobby Header */}
+      <div className="relative overflow-hidden rounded-2xl border border-[#D4A853]/20 bg-gradient-to-br from-[#16131A] via-[#10131A] to-[#0D1117] p-5 sm:p-6 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(212,168,83,0.18)_0%,transparent_70%)] blur-2xl"
+        />
 
-        <div className="relative sm:w-60 shrink-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B7280]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar juego..."
-            className="w-full rounded-lg border border-white/[0.07] bg-[#11141A] pl-8 pr-3 py-2 text-xs text-white placeholder-[#6B7280] focus:border-white/[0.2] focus:outline-none"
-          />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4A853]/30 bg-[#D4A853]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#E6C06E] mb-2">
+              <Crown className="h-3 w-3" />
+              PULSO VIP CASINO
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+              Sala de Casino
+              <Sparkles className="h-5 w-5 text-[#D4A853]" />
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-[#9CA3AF]">
+              11 juegos originales PULSO · Apuestas desde $1.00 MXN o Práctica Gratis
+            </p>
+          </div>
+
+          <div className="relative sm:w-64 shrink-0">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#9CA3AF]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar juego..."
+              className="w-full rounded-xl border border-white/[0.09] bg-[#0B0D13]/90 pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-[#6B7280] focus:border-[#D4A853]/50 focus:outline-none transition-colors"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Minimal Category Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-white/[0.06] pb-3">
+      {/* Category Filter Bar */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-white/[0.06] pb-3.5">
         {SLOT_CATEGORIES.map((cat) => {
           const active = selectedCategory === cat;
           return (
@@ -57,10 +69,10 @@ export const CasinoHub: React.FC = () => {
               type="button"
               onClick={() => setSelectedCategory(cat)}
               className={cn(
-                'shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                'shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer',
                 active
-                  ? 'bg-white text-[#0A0C10] font-semibold'
-                  : 'text-[#9CA3AF] hover:text-white hover:bg-white/[0.04]'
+                  ? 'bg-gradient-to-r from-[#D4A853] to-[#B9892F] text-[#0A0C10] font-bold shadow-[0_4px_14px_rgba(212,168,83,0.28)]'
+                  : 'text-[#9CA3AF] hover:text-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.06]'
               )}
             >
               {cat}
@@ -71,7 +83,7 @@ export const CasinoHub: React.FC = () => {
 
       {/* Spacious Gallery Grid */}
       {games.length === 0 ? (
-        <div className="rounded-xl border border-white/[0.05] bg-[#11141A] p-12 text-center">
+        <div className="rounded-2xl border border-white/[0.06] bg-[#11141A] p-12 text-center">
           <p className="text-sm font-medium text-[#D1D5DB]">No se encontraron juegos</p>
         </div>
       ) : (

@@ -48,10 +48,24 @@ const AppShell: React.FC = () => {
   }, [currentIndex]);
 
   return (
-    <div className="min-h-screen bg-[#0A0C10] text-[#F3F4F6] flex flex-col">
+    <div className="relative min-h-screen bg-[#080A0F] text-[#F3F4F6] flex flex-col">
+      {/* Subtle Luxury Casino Ambient Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+      >
+        <div
+          className={
+            activeSection === 'casino'
+              ? 'absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[820px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,168,83,0.12)_0%,rgba(16,185,129,0.05)_45%,transparent_75%)] blur-3xl transition-all duration-700'
+              : 'absolute -top-40 left-1/2 -translate-x-1/2 h-[380px] w-[760px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.09)_0%,rgba(212,168,83,0.04)_50%,transparent_75%)] blur-3xl transition-all duration-700'
+          }
+        />
+      </div>
+
       <Header />
 
-      <div className="flex flex-1 min-h-[calc(100vh-4rem)]">
+      <div className="relative z-10 flex flex-1 min-h-[calc(100vh-4rem)]">
         <Sidebar />
 
         {/* Center Main Stage */}
