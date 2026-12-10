@@ -141,7 +141,7 @@ export const SlotTheaterModal: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[55] flex items-center justify-center p-2 sm:p-5">
+      <div className="fixed inset-0 z-[55] flex items-center justify-center p-1.5 sm:p-4">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -151,14 +151,14 @@ export const SlotTheaterModal: React.FC = () => {
         />
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 12 }}
+          initial={{ opacity: 0, scale: 0.96, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 12 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-          className="relative z-10 w-full max-w-5xl max-h-[94vh] flex flex-col rounded-3xl border border-[#2C3342] bg-[#0F1115] shadow-2xl overflow-hidden"
+          exit={{ opacity: 0, scale: 0.96, y: 10 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 w-full max-w-[1120px] max-h-[96dvh] flex flex-col rounded-2xl border border-white/[0.08] bg-[#0B0D12] shadow-2xl overflow-hidden"
         >
-          {/* Top Theater Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#222732] bg-[#14171D] px-4 sm:px-5 py-3.5">
+          {/* Compact Responsive Theater Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#11141A] px-3.5 sm:px-5 py-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00E676]/15 border border-[#00E676]/30 text-lg">
                 {activeCasinoGame.symbols[0]}
@@ -251,8 +251,8 @@ export const SlotTheaterModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Game Canvas Area */}
-          <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 no-scrollbar">
+          {/* Auto-Fitted Responsive Game Viewport */}
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 no-scrollbar flex flex-col justify-center">
             {isReal && balance <= 0 && (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FFB300]/35 bg-[#FFB300]/10 px-4 py-2.5 text-xs text-[#FFE082]">
                 <div className="flex items-center gap-2">

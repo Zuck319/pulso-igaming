@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Info, Sparkles, Zap } from 'lucide-react';
+import { Info, Minus, Plus, RotateCw, Zap } from 'lucide-react';
 import { secureInt } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
@@ -45,8 +45,8 @@ const PAYLINES: number[][] = [
   [0, 1, 1, 1, 0],
 ];
 
-const LINE_COLORS = ['#00E676', '#FFB300', '#38BDF8', '#F472B6', '#A855F7'];
-const CHIPS = [1, 5, 10, 25, 50, 100];
+const LINE_COLORS = ['#10B981', '#F59E0B', '#38BDF8', '#F472B6', '#A855F7'];
+const BET_STEPS = [1, 2, 5, 10, 20, 50, 100, 250, 500];
 
 function pickSymbol(): SlotSymbol {
   let roll = secureInt(1, TOTAL_WEIGHT);
@@ -67,7 +67,8 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
   onCredit,
   onInsufficientBalance,
 }) => {
-  const [bet, setBet] = useState<number>(10);
+  const [betIndex, setBetIndex] = useState<number>(3); // $10 default
+  const bet = BET_STEPS[betIndex];
   const [grid, setGrid] = useState<SlotSymbol[][]>(() => generateGrid());
   const [reelSpinning, setReelSpinning] = useState<boolean[]>([false, false, false, false, false]);
   const [freeSpins, setFreeSpins] = useState(0);
@@ -76,9 +77,7 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
   const [winningLineIndices, setWinningLineIndices] = useState<number[]>([]);
   const [scatterBonusPopup, setScatterBonusPopup] = useState<number | null>(null);
   const [showPaytable, setShowPaytable] = useState(false);
-  const [bannerText, setBannerText] = useState<string>(
-    '10 Líneas · 💎 WILD Comodín · 3+ ⚡ SCATTER = 8 Giros Gratis (2x)'
-  );
+  const [resultNote, setResultNote] = useState<string>('Listo para girar');
 
   const timersRef = useRef<number[]>([]);
   const isAnySpinning = reelSpinning.some(Boolean);
@@ -105,7 +104,6 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
     const isFree = freeSpins > 0;
 
     if (!isFree) {
-      if (bet < 1) return;
       if (availableBalance < bet) {
         onInsufficientBalance();
         return;
@@ -125,14 +123,14 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
     setWinningLineIndices([]);
     setScatterBonusPopup(null);
     setReelSpinning([true, true, true, true, true]);
-    setBannerText(isFree ? '⚡ Giro Gratis 2x en curso...' : 'Girando rodillos...');
+    setResultNote(isFree ? '⚡ Giro Gratis 2x en curso...' : 'Girando...');
 
     let scattersSoFar = 0;
-    let cumulativeDelay = 280;
+    let cumulativeDelay = 260;
     const stopDelays: number[] = [];
     for (let col = 0; col < 5; col++) {
-      const extraAnticipation = scattersSoFar >= 2 ? 320 : 0;
-      cumulativeDelay += 190 + extraAnticipation;
+      const extraAnticipation = scattersSoFar >= 2 ? 300 : 0;
+      cumulativeDelay += 180 + extraAnticipation;
       stopDelays.push(cumulativeDelay);
       for (let r = 0; r < 3; r++) {
         if (nextGrid[r][col].isScatter) scattersSoFar += 1;
@@ -209,7 +207,7 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
         setFreeSpins((prev) => prev + awardedFreeSpins);
         setScatterBonusPopup(scatters);
         casinoSounds.bigWin();
-        const hidePopup = window.setTimeout(() => setScatterBonusPopup(null), 2600);
+        const hidePopup = window.setTimeout(() => setScatterBonusPopup(null), 2400);
         timersRef.current.push(hidePopup);
       }
 
@@ -227,13 +225,13 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
       }
 
       if (awardedFreeSpins > 0) {
-        setBannerText(`⚡ ¡${scatters} SCATTERS! +8 Giros Gratis (2x) y ${formatCurrency(payout)}`);
+        setResultNote(`⚡ ¡${scatters} SCATTERS! +8 Giros Gratis (2x) · ${formatCurrency(payout)}`);
       } else if (payout > 0) {
-        setBannerText(
-          `¡PREMIO ${formatCurrency(payout)} en ${linesHit} ${linesHit === 1 ? 'línea' : 'líneas'}${isFree ? ' (2x Bonus)' : ''}!`
+        setResultNote(
+          `¡PREMIO ${formatCurrency(payout)} en ${linesHit} ${linesHit === 1 ? 'línea' : 'líneas'}${isFree ? ' (2x)' : ''}!`
         );
       } else {
-        setBannerText(isFree ? 'Giro Gratis completado · ¡Sigue girando!' : 'Sin combinación · ¡Prueba otro giro!');
+        setResultNote(isFree ? 'Giro Gratis completado' : 'Sin premio · ¡Intenta de nuevo!');
       }
     }, stopDelays[4] + 80);
 
@@ -241,92 +239,93 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Neon Slot Machine Cabinet */}
+    <div className="mx-auto w-full max-w-[780px] flex flex-col gap-3">
+      {/* REAL SLOT MACHINE CABINET */}
       <div
         className={cn(
-          'relative rounded-3xl border p-4 sm:p-6 shadow-2xl space-y-4 overflow-hidden transition-colors',
+          'relative rounded-2xl border-2 p-3.5 sm:p-5 shadow-2xl overflow-hidden transition-colors',
           freeSpins > 0
-            ? 'border-[#FFB300]/70 bg-gradient-to-b from-[#2E1A05] via-[#1B1028] to-[#0D0F15]'
-            : 'border-fuchsia-500/40 bg-gradient-to-b from-[#24103B] via-[#140D24] to-[#0D0F15]'
+            ? 'border-[#D4A853] bg-gradient-to-b from-[#251608] via-[#15101F] to-[#0C0E14]'
+            : 'border-white/[0.1] bg-gradient-to-b from-[#1B122A] via-[#12111C] to-[#0B0D12]'
         )}
       >
-        {/* Electric Scatter Bonus Celebration Overlay */}
+        {/* Scatter Bonus Overlay */}
         <AnimatePresence>
           {scatterBonusPopup !== null && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.7 }}
+              initial={{ opacity: 0, scale: 0.75 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.1 }}
-              className="absolute inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+              exit={{ opacity: 0, scale: 1.05 }}
+              className="absolute inset-0 z-30 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
             >
-              <div className="rounded-3xl border-2 border-[#FFB300] bg-gradient-to-br from-[#3B0764] via-[#1F1035] to-[#0F1115] px-8 py-6 text-center shadow-[0_0_55px_rgba(255,179,0,0.55)]">
-                <div className="text-5xl mb-2 animate-bounce">⚡✨⚡</div>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#FFB300]">
-                  ¡{scatterBonusPopup} SCATTERS ACTIVADOS!
+              <div className="rounded-2xl border-2 border-[#D4A853] bg-[#141022] px-8 py-6 text-center shadow-2xl">
+                <div className="text-4xl mb-2">⚡✨⚡</div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D4A853]">
+                  ¡{scatterBonusPopup} SCATTERS!
                 </p>
-                <h3 className="mt-1 font-display text-2xl sm:text-3xl font-black text-white">
+                <h3 className="mt-1 font-display text-2xl font-black text-white">
                   +8 GIROS GRATIS (2x)
                 </h3>
-                <p className="mt-1 text-xs text-fuchsia-200">
-                  Todos los premios se duplican automáticamente
-                </p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Top Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* TOP MARQUEE TITLE (Título arriba, estilo máquina real) */}
+        <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-fuchsia-500/25 border border-fuchsia-400/50 px-2.5 py-1 text-[11px] font-black text-fuchsia-200">
-              PULSO 777 NEON · 10 LÍNEAS
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#D4A853] bg-[#D4A853]/12 border border-[#D4A853]/30 rounded px-2 py-0.5">
+              MÁX 500x
             </span>
             {freeSpins > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFB300]/25 border border-[#FFB300] px-2.5 py-1 text-[11px] font-black text-[#FFB300] animate-pulse">
-                <Zap className="h-3.5 w-3.5" /> {freeSpins} Giros Gratis (2x)
+              <span className="inline-flex items-center gap-1 rounded bg-[#D4A853] px-2 py-0.5 text-[10px] font-black text-[#0A0C10]">
+                <Zap className="h-3 w-3" /> {freeSpins} FREE SPINS 2x
               </span>
             )}
           </div>
 
+          <h2 className="font-display text-base sm:text-xl font-black tracking-wide text-center bg-gradient-to-r from-[#F472B6] via-[#FDE68A] to-[#38BDF8] bg-clip-text text-transparent">
+            PULSO 777 NEON
+          </h2>
+
           <button
             type="button"
             onClick={() => setShowPaytable((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-[#CBD3E1] hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] hover:text-white cursor-pointer"
           >
-            <Info className="h-3.5 w-3.5 text-[#FFB300]" />
-            {showPaytable ? 'Ocultar Pagos' : 'Tabla de Pagos'}
+            <Info className="h-3.5 w-3.5 text-[#D4A853]" />
+            <span className="hidden sm:inline">{showPaytable ? 'Cerrar' : 'Pagos'}</span>
           </button>
         </div>
 
-        {/* Optional Paytable */}
+        {/* Collapsible Paytable */}
         {showPaytable && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-2xl border border-white/10 bg-black/45 p-3 text-[11px]">
+          <div className="mb-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl border border-white/[0.08] bg-black/50 p-2.5 text-[10px]">
             {SYMBOLS.map((s) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between rounded-xl border border-white/10 bg-[#141720] px-2.5 py-1.5"
+                className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-[#141720] px-2 py-1"
               >
-                <span className="flex items-center gap-1.5 font-bold text-white">
-                  <span className="text-lg">{s.icon}</span>
+                <span className="flex items-center gap-1 font-semibold text-white">
+                  <span className="text-base">{s.icon}</span>
                   <span>{s.label}</span>
                 </span>
-                <span className="font-mono text-[10px] text-[#00E676]">
-                  {s.payout3}x / {s.payout4}x / {s.payout5}x
+                <span className="font-mono text-[#10B981]">
+                  {s.payout3}/{s.payout4}/{s.payout5}x
                 </span>
               </div>
             ))}
           </div>
         )}
 
-        {/* 5x3 Reels with Staggered Stop, Scatter Anticipation Glow & Laser Paylines */}
-        <div className="relative rounded-2xl border-2 border-fuchsia-500/35 bg-[#080A10] p-2.5 sm:p-4 grid grid-cols-5 gap-2 sm:gap-3 shadow-[inset_0_0_30px_rgba(0,0,0,0.85)]">
-          {/* Animated SVG Glowing Laser Paylines */}
+        {/* 5x3 REAL REEL DRUM WINDOW */}
+        <div className="relative mx-auto max-w-[600px] rounded-xl border-2 border-[#D4A853]/35 bg-[#07090E] p-2 sm:p-3 shadow-[inset_0_0_28px_rgba(0,0,0,0.9)]">
+          {/* Glowing SVG Laser Paylines */}
           {!isAnySpinning && winningLineIndices.length > 0 && (
             <svg
               viewBox="0 0 500 300"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 z-20 h-full w-full p-4"
+              className="pointer-events-none absolute inset-0 z-20 h-full w-full p-3"
             >
               {winningLineIndices.map((lineIdx, idx) => {
                 const pts = PAYLINES[lineIdx]
@@ -339,7 +338,7 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
                       points={pts}
                       fill="none"
                       stroke={stroke}
-                      strokeWidth="10"
+                      strokeWidth="9"
                       strokeOpacity="0.25"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -357,118 +356,156 @@ export const PulsoSlotsGame: React.FC<InHouseGameProps> = ({
               })}
             </svg>
           )}
-          {Array.from({ length: 5 }).map((_, col) => {
-            const spinningCol = reelSpinning[col];
-            const isAnticipating = spinningCol && landedScatters >= 2;
-            return (
-              <div
-                key={col}
-                className={cn(
-                  'space-y-2 sm:space-y-3 rounded-xl p-1 transition-all',
-                  isAnticipating &&
-                    'ring-2 ring-[#FFB300] bg-[#FFB300]/10 shadow-[0_0_24px_rgba(255,179,0,0.45)]'
-                )}
-              >
-                {[0, 1, 2].map((row) => {
-                  const sym = grid[row][col];
-                  const isWinner = !isAnySpinning && winningCells.has(`${row}_${col}`);
-                  return (
-                    <motion.div
-                      key={`${row}_${col}_${spinningCol ? 'spin' : sym.id}`}
-                      animate={
-                        spinningCol
-                          ? { y: [-12, 12, -8], opacity: 0.55 }
-                          : isWinner
-                          ? { scale: [1, 1.1, 1], y: 0, opacity: 1 }
-                          : { y: [8, 0], opacity: 1 }
-                      }
-                      transition={{
-                        duration: spinningCol ? 0.14 : isWinner ? 0.55 : 0.22,
-                        repeat: spinningCol ? Infinity : isWinner ? Infinity : 0,
-                      }}
-                      className={cn(
-                        'aspect-square rounded-xl border bg-gradient-to-br flex flex-col items-center justify-center select-none relative overflow-hidden',
-                        sym.gradient,
-                        isWinner
-                          ? 'border-[#00E676] shadow-[0_0_24px_rgba(0,230,118,0.5)]'
-                          : sym.isScatter
-                          ? 'border-[#FFB300] shadow-[0_0_20px_rgba(255,179,0,0.4)]'
-                          : sym.isWild
-                          ? 'border-sky-400/70 shadow-[0_0_16px_rgba(56,189,248,0.3)]'
-                          : 'border-[#252C3B]'
-                      )}
-                    >
-                      <span className="text-2xl sm:text-4xl leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]">
-                        {sym.icon}
-                      </span>
-                      {(sym.isWild || sym.isScatter) && (
-                        <span
-                          className={cn(
-                            'mt-1 rounded px-1 py-0.2 text-[8px] sm:text-[9px] font-black tracking-wider',
-                            sym.isWild
-                              ? 'bg-sky-400/20 text-sky-200'
-                              : 'bg-[#FFB300]/30 text-[#FFE082]'
-                          )}
-                        >
-                          {sym.label}
-                        </span>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </div>
-            );
-          })}
+
+          {/* 5 Reel Columns with metallic dividers */}
+          <div className="grid grid-cols-5 divide-x divide-white/[0.08]">
+            {Array.from({ length: 5 }).map((_, col) => {
+              const spinningCol = reelSpinning[col];
+              const isAnticipating = spinningCol && landedScatters >= 2;
+              return (
+                <div
+                  key={col}
+                  className={cn(
+                    'px-1 sm:px-1.5 space-y-1.5 sm:space-y-2 transition-all',
+                    isAnticipating && 'bg-[#D4A853]/12 ring-1 ring-[#D4A853]/70 rounded-lg'
+                  )}
+                >
+                  {[0, 1, 2].map((row) => {
+                    const sym = grid[row][col];
+                    const isWinner = !isAnySpinning && winningCells.has(`${row}_${col}`);
+                    return (
+                      <motion.div
+                        key={`${row}_${col}_${spinningCol ? 'spin' : sym.id}`}
+                        animate={
+                          spinningCol
+                            ? { y: [-10, 10, -6], opacity: 0.55 }
+                            : isWinner
+                            ? { scale: [1, 1.07, 1], y: 0, opacity: 1 }
+                            : { y: [6, 0], opacity: 1 }
+                        }
+                        transition={{
+                          duration: spinningCol ? 0.13 : isWinner ? 0.55 : 0.2,
+                          repeat: spinningCol ? Infinity : isWinner ? Infinity : 0,
+                        }}
+                        className={cn(
+                          'h-16 sm:h-20 rounded-lg border bg-gradient-to-br flex flex-col items-center justify-center select-none',
+                          sym.gradient,
+                          isWinner
+                            ? 'border-[#10B981] shadow-[0_0_16px_rgba(16,185,129,0.4)]'
+                            : sym.isScatter
+                            ? 'border-[#D4A853]/70'
+                            : sym.isWild
+                            ? 'border-sky-400/60'
+                            : 'border-white/[0.07]'
+                        )}
+                      >
+                        <span className="text-2xl sm:text-3xl leading-none">{sym.icon}</span>
+                        {(sym.isWild || sym.isScatter) && (
+                          <span
+                            className={cn(
+                              'mt-0.5 text-[8px] font-black tracking-wider',
+                              sym.isWild ? 'text-sky-300' : 'text-[#FDE68A]'
+                            )}
+                          >
+                            {sym.label}
+                          </span>
+                        )}
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Status Banner */}
-        <div
-          className={cn(
-            'rounded-xl border px-4 py-2.5 text-center text-xs sm:text-sm font-extrabold',
-            lastWin > 0
-              ? 'border-[#00E676] bg-[#00E676]/20 text-[#00E676] shadow-[0_0_20px_rgba(0,230,118,0.25)]'
-              : 'border-[#252B37] bg-[#14171D] text-[#CBD3E1]'
-          )}
-        >
-          {bannerText}
+        {/* REAL SLOT CONTROL CONSOLE (Saldo · Premio · Apuesta · Botón Girar) */}
+        <div className="mt-3.5 rounded-xl border border-white/[0.07] bg-[#0B0D12] px-3.5 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* LED Readouts */}
+          <div className="flex items-center gap-4">
+            <div>
+              <span className="block text-[9px] uppercase tracking-wider text-[#6B7280]">Saldo</span>
+              <span className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">
+                {formatCurrency(availableBalance)}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[9px] uppercase tracking-wider text-[#6B7280]">Premio</span>
+              <span
+                className={cn(
+                  'font-mono text-xs sm:text-sm font-bold tabular-nums',
+                  lastWin > 0 ? 'text-[#10B981]' : 'text-[#9CA3AF]'
+                )}
+              >
+                {formatCurrency(lastWin)}
+              </span>
+            </div>
+          </div>
+
+          {/* Bet Stepper (- / $10 / +) */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={isAnySpinning || freeSpins > 0 || betIndex <= 0}
+              onClick={() => {
+                casinoSounds.chip();
+                setBetIndex((i) => Math.max(0, i - 1));
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-[#14171D] text-white hover:bg-white/[0.08] disabled:opacity-35 cursor-pointer"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <div className="min-w-[78px] text-center">
+              <span className="block text-[9px] uppercase tracking-wider text-[#6B7280]">Apuesta</span>
+              <span className="font-mono text-sm font-black text-white tabular-nums">
+                {formatCurrency(bet)}
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={isAnySpinning || freeSpins > 0 || betIndex >= BET_STEPS.length - 1}
+              onClick={() => {
+                casinoSounds.chip();
+                setBetIndex((i) => Math.min(BET_STEPS.length - 1, i + 1));
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-[#14171D] text-white hover:bg-white/[0.08] disabled:opacity-35 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {/* Round Vegas-Style Spin CTA */}
+          <button
+            type="button"
+            disabled={isAnySpinning}
+            onClick={handleSpin}
+            className="inline-flex items-center gap-2 rounded-full bg-[#10B981] px-6 py-2.5 text-xs sm:text-sm font-black text-[#06130E] hover:bg-[#34D399] transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+          >
+            <RotateCw className={cn('h-4 w-4 stroke-[2.5]', isAnySpinning && 'animate-spin')} />
+            {isAnySpinning
+              ? 'GIRANDO'
+              : freeSpins > 0
+              ? `GRATIS 2x (${freeSpins})`
+              : 'GIRAR'}
+          </button>
+        </div>
+
+        {/* Live Result Ticker */}
+        <div className="mt-2 text-center text-[11px] font-semibold text-[#CBD5E1]">
+          <span className={lastWin > 0 ? 'text-[#10B981]' : 'text-[#9CA3AF]'}>{resultNote}</span>
         </div>
       </div>
 
-      {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#252C38] bg-[#14171D] p-3.5">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-bold text-[#8C95A6] mr-1">Apuesta:</span>
-          {CHIPS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              disabled={isAnySpinning || freeSpins > 0}
-              onClick={() => setBet(c)}
-              className={cn(
-                'rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer disabled:opacity-40',
-                bet === c
-                  ? 'border-[#00E676] bg-[#00E676]/15 text-[#00E676]'
-                  : 'border-[#262C38] bg-[#181B20] text-[#CBD3E1] hover:text-white'
-              )}
-            >
-              ${c}
-            </button>
-          ))}
+      {/* GAME INSTRUCTIONS AT THE BOTTOM (Instrucciones abajo) */}
+      <div className="rounded-xl border border-white/[0.06] bg-[#11141A] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#9CA3AF]">
+        <p>
+          <strong className="text-white">Cómo jugar:</strong> Ajusta tu apuesta con{' '}
+          <strong className="text-white">- / +</strong> y presiona <strong className="text-[#10B981]">GIRAR</strong>. Ganas al alinear 3, 4 o 5 símbolos iguales de izquierda a derecha en cualquiera de las 10 líneas.
+        </p>
+        <div className="flex items-center gap-3 shrink-0 text-[10px] font-medium">
+          <span className="text-sky-300">💎 WILD = Comodín</span>
+          <span className="text-[#D4A853]">3+ ⚡ = 8 Giros Gratis 2x</span>
         </div>
-
-        <button
-          type="button"
-          disabled={isAnySpinning}
-          onClick={handleSpin}
-          className="ml-auto inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00E676] to-[#22F08C] px-7 py-3 text-sm font-black text-[#08120C] shadow-[0_8px_24px_rgba(0,230,118,0.3)] hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
-        >
-          <Sparkles className="h-4 w-4" />
-          {isAnySpinning
-            ? 'Girando...'
-            : freeSpins > 0
-            ? `Giro Gratis 2x (${freeSpins})`
-            : `Girar (${formatCurrency(bet)})`}
-        </button>
       </div>
     </div>
   );
