@@ -40,7 +40,7 @@ export const Sidebar: React.FC = () => {
   return (
     <aside
       className={cn(
-        'hidden lg:flex flex-col shrink-0 border-r border-white/[0.06] bg-[#0B0D13]/95 backdrop-blur-xl transition-all duration-200 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto no-scrollbar',
+        'hidden lg:flex flex-col shrink-0 border-r border-[#D4A853]/15 bg-[#071316]/85 backdrop-blur-xl transition-all duration-200 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto no-scrollbar',
         sidebarCollapsed ? 'w-[68px] px-2' : 'w-[228px] px-3'
       )}
     >

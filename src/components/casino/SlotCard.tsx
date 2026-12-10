@@ -10,7 +10,7 @@ interface SlotCardProps {
 
 export const SlotCard: React.FC<SlotCardProps> = ({ game, onPlay }) => {
   return (
-    <div className="group flex flex-col rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#131722] to-[#0E1118] overflow-hidden hover:border-[#D4A853]/45 hover:shadow-[0_12px_34px_rgba(212,168,83,0.14)] transition-all duration-300">
+    <div className="group flex flex-col rounded-2xl border border-[#D4A853]/20 bg-gradient-to-b from-[#0D1F1D] via-[#0B1522] to-[#081018] overflow-hidden hover:border-[#D4A853]/60 hover:shadow-[0_14px_36px_rgba(212,168,83,0.18)] transition-all duration-300">
       {/* Illustrated Cover */}
       <div
         onClick={() => onPlay(game, 'real')}

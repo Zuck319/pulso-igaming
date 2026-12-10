@@ -18,7 +18,7 @@
 @layer base {
   html,
   body {
-    background-color: #080A0F;
+    background-color: #061114;
     color: #F3F4F6;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -29,6 +29,17 @@
   h1, h2, h3, h4, .font-display {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
     letter-spacing: -0.02em;
+  }
+
+  .font-casino {
+    font-family: "Cinzel", "Plus Jakarta Sans", Georgia, serif;
+    letter-spacing: 0.02em;
+  }
+
+  .casino-gold-text {
+    background: linear-gradient(135deg, #FDE68A 0%, #E6B84D 45%, #C98A2C 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .tabular-nums {

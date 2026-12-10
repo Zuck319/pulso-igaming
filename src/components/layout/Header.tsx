@@ -44,15 +44,15 @@ export const Header: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#090B11]/90 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
+    <header className="sticky top-0 z-40 border-b border-[#D4A853]/20 bg-gradient-to-r from-[#071614]/95 via-[#091320]/95 to-[#071614]/95 backdrop-blur-xl shadow-[0_6px_28px_rgba(0,0,0,0.45)]">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6 gap-4">
-        {/* Left: Minimal Brand + Clean Nav */}
+        {/* Left: Luxury Brand + Clean Nav */}
         <div className="flex items-center gap-6 min-w-0">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarCollapsed((c) => !c)}
-              className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-[#8BA3A0] hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer"
               title={sidebarCollapsed ? 'Expandir menú' : 'Colapsar menú'}
             >
               {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
@@ -63,10 +63,17 @@ export const Header: React.FC = () => {
               onClick={() => handleNav('sports')}
               className="flex items-center gap-2.5 cursor-pointer group"
             >
-              <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#10B981] to-[#D4A853] shadow-[0_0_10px_rgba(16,185,129,0.65)] group-hover:scale-110 transition-transform" />
-              <span className="font-display text-lg font-extrabold tracking-tight text-white">
-                PULSO
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D4A853]/45 bg-gradient-to-br from-[#10B981]/25 via-[#0A1F1A] to-[#D4A853]/25 shadow-[0_0_14px_rgba(212,168,83,0.35)] group-hover:scale-105 transition-transform">
+                <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#10B981] to-[#FDE68A]" />
               </span>
+              <div className="flex flex-col items-start leading-none">
+                <span className="font-casino text-base sm:text-lg font-extrabold tracking-wider casino-gold-text">
+                  PULSO
+                </span>
+                <span className="hidden sm:block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#86A7A1] mt-0.5">
+                  Casino VIP · MXN
+                </span>
+              </div>
             </button>
           </div>
 
@@ -134,11 +141,11 @@ export const Header: React.FC = () => {
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </button>
 
-          <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#11141A] pl-3 pr-1.5 py-1">
+          <div className="flex items-center gap-2 rounded-xl border border-[#D4A853]/25 bg-[#081517]/90 pl-3 pr-1.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
             <button
               type="button"
               onClick={() => openWalletModal('deposit')}
-              className="font-mono text-xs sm:text-[13px] font-semibold text-white tabular-nums cursor-pointer"
+              className="font-mono text-xs sm:text-[13px] font-bold text-[#FDE68A] tabular-nums cursor-pointer"
             >
               {hideBalance ? '••••••' : formatCurrency(balance)}
             </button>
@@ -146,7 +153,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => setHideBalance((h) => !h)}
-              className="p-1 text-[#6B7280] hover:text-white transition-colors cursor-pointer"
+              className="p-1 text-[#7B9491] hover:text-white transition-colors cursor-pointer"
               title={hideBalance ? 'Mostrar saldo' : 'Ocultar saldo'}
             >
               {hideBalance ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -155,7 +162,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => openWalletModal('deposit')}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#06130E] hover:bg-[#34D399] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#10B981] via-[#34D399] to-[#D4A853] px-3 py-1.5 text-xs font-extrabold text-[#05140E] shadow-[0_2px_14px_rgba(16,185,129,0.3)] hover:brightness-110 transition-all cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
               <span className="hidden xs:inline">Depositar</span>

@@ -48,43 +48,44 @@ const AppShell: React.FC = () => {
   }, [currentIndex]);
 
   return (
-    <div className="relative min-h-screen bg-[#080A0F] text-[#F3F4F6] flex flex-col">
-      {/* Context-Themed Ambient Background */}
+    <div className="relative min-h-screen bg-gradient-to-br from-[#061513] via-[#07111D] to-[#081514] text-[#F3F4F6] flex flex-col">
+      {/* Context-Themed Luxury Ambient Background */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       >
         {activeSection === 'casino' ? (
           <>
-            {/* VIP Casino Atmosphere: Gold + Royal Velvet Spotlights */}
-            <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[460px] w-[880px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,168,83,0.16)_0%,rgba(190,24,93,0.06)_48%,transparent_75%)] blur-3xl transition-all duration-700" />
-            <div className="absolute bottom-0 right-1/4 h-[340px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(212,168,83,0.06)_0%,transparent_70%)] blur-3xl" />
+            {/* VIP Casino Atmosphere: Emerald Felt + Warm Gold & Royal Velvet */}
+            <div className="absolute -top-36 left-1/2 -translate-x-1/2 h-[520px] w-[960px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,168,83,0.20)_0%,rgba(16,185,129,0.12)_42%,transparent_75%)] blur-3xl transition-all duration-700" />
+            <div className="absolute top-1/3 -left-24 h-[380px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.12)_0%,transparent_70%)] blur-3xl" />
+            <div className="absolute bottom-0 right-1/4 h-[360px] w-[540px] rounded-full bg-[radial-gradient(circle,rgba(212,168,83,0.10)_0%,transparent_70%)] blur-3xl" />
             <div
-              className="absolute inset-0 opacity-[0.035]"
+              className="absolute inset-0 opacity-[0.055]"
               style={{
                 backgroundImage:
-                  'radial-gradient(circle, rgba(212,168,83,0.85) 1px, transparent 1px)',
-                backgroundSize: '36px 36px',
+                  'radial-gradient(circle, rgba(212,168,83,0.9) 1px, transparent 1px)',
+                backgroundSize: '34px 34px',
               }}
             />
           </>
         ) : activeSection === 'sports' ? (
           <>
-            {/* Stadium Arena Atmosphere: Emerald Turf + Floodlight Beams */}
-            <div className="absolute -top-44 left-1/2 -translate-x-1/2 h-[440px] w-[860px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.13)_0%,rgba(14,165,233,0.04)_50%,transparent_75%)] blur-3xl transition-all duration-700" />
-            <div className="absolute -top-24 left-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.08)_0%,transparent_70%)] blur-3xl" />
-            <div className="absolute -top-24 right-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.08)_0%,transparent_70%)] blur-3xl" />
+            {/* Stadium Arena Atmosphere: Emerald Turf + Midnight Sapphire Floodlights */}
+            <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[900px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.18)_0%,rgba(14,165,233,0.08)_48%,transparent_75%)] blur-3xl transition-all duration-700" />
+            <div className="absolute -top-24 left-10 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.12)_0%,transparent_70%)] blur-3xl" />
+            <div className="absolute -top-24 right-10 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(212,168,83,0.08)_0%,transparent_70%)] blur-3xl" />
             <div
-              className="absolute inset-0 opacity-[0.03]"
+              className="absolute inset-0 opacity-[0.04]"
               style={{
                 backgroundImage:
-                  'linear-gradient(to right, rgba(16,185,129,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.5) 1px, transparent 1px)',
+                  'linear-gradient(to right, rgba(16,185,129,0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.55) 1px, transparent 1px)',
                 backgroundSize: '56px 56px',
               }}
             />
           </>
         ) : (
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[380px] w-[760px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.08)_0%,rgba(212,168,83,0.03)_50%,transparent_75%)] blur-3xl transition-all duration-700" />
+          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[800px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.12)_0%,rgba(212,168,83,0.07)_50%,transparent_75%)] blur-3xl transition-all duration-700" />
         )}
       </div>
 
