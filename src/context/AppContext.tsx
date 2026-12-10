@@ -314,13 +314,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.clearInterval(timer);
   }, [syncCryptoRates]);
 
-  // Verify returning Mercado Pago Checkout Pro deposits (?payment_id=...&status=approved)
+  // Verify returning Mercado Pago Checkout Pro deposits (?payment_id=...&status=approved&section=casino)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const paymentId = params.get('payment_id') || params.get('collection_id');
     const mpStatus = params.get('mp_status') || params.get('status');
+    const targetSection = params.get('section');
     if (!paymentId && !mpStatus) return;
+
+    // Automatically land user right inside Casino when returning from Mercado Pago
+    if (targetSection === 'casino' || mpStatus === 'approved') {
+      setActiveSection('casino');
+    }
 
     const cleanUrl = () => {
       try {
@@ -362,6 +368,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     })();
 
     if (alreadyCreditedIds.includes(paymentId)) {
+      void refreshUserSession();
       cleanUrl();
       return;
     }
@@ -379,30 +386,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           // Ignore quota errors
         }
 
-        const isSpei =
-          verification.paymentMethodId?.toLowerCase().includes('clabe') ||
-          verification.paymentMethodId?.toLowerCase().includes('spei');
+        // Sync authoritative balance & transactions directly from server (avoids double-crediting with webhook)
+        if (typeof verification.updatedBalance === 'number') {
+          setBalance(verification.updatedBalance);
+          await refreshUserSession();
+        } else {
+          setBalance((prev) => Number((prev + verification.amount!).toFixed(2)));
+        }
 
-        setTransactions((prev) => [
-          {
-            id: generateId('tx'),
-            type: 'deposit',
-            method: isSpei ? 'spei' : 'mercadopago',
-            description: isSpei
-              ? 'Depósito SPEI (Mercado Pago Verificado)'
-              : 'Depósito Mercado Pago Checkout Pro',
-            amount: verification.amount!,
-            status: 'Completado',
-            reference: `MP-${paymentId}`,
-            createdAt: new Date().toLocaleString('es-MX'),
-          },
-          ...prev,
-        ]);
-        setBalance((prev) => Number((prev + verification.amount!).toFixed(2)));
+        setActiveSection('casino');
         addToast({
           type: 'success',
           title: `¡Depósito acreditado! +${formatCurrency(verification.amount)}`,
-          message: `Pago verificado con Mercado Pago (ID #${paymentId}).`,
+          message: `Ya tienes tu saldo listo en Casino (ID Mercado Pago #${paymentId}).`,
         });
       } else if (verification.status === 'pending' || verification.status === 'in_process') {
         addToast({
@@ -417,7 +413,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => {
       cancelled = true;
     };
-  }, [addToast]);
+  }, [addToast, refreshUserSession]);
 
   // Subscribe to live real-time odds engine + ESPN API updates
   useEffect(() => {

@@ -345,9 +345,9 @@ app.post('/mercadopago/preference', requireAuth, async (req, res) => {
       payer: { email: payerEmail },
       external_reference: externalReference,
       back_urls: {
-        success: `${FRONTEND_URL}/?mp_status=approved`,
-        pending: `${FRONTEND_URL}/?mp_status=pending`,
-        failure: `${FRONTEND_URL}/?mp_status=failure`,
+        success: `${FRONTEND_URL}/?mp_status=approved&section=casino`,
+        pending: `${FRONTEND_URL}/?mp_status=pending&section=casino`,
+        failure: `${FRONTEND_URL}/?mp_status=failure&section=casino`,
       },
       auto_return: 'approved',
       statement_descriptor: 'PULSO MX',
@@ -456,18 +456,31 @@ app.get('/mercadopago/verify/:paymentId', async (req, res) => {
     const paymentId = String(req.params.paymentId || '').trim();
     if (!paymentId) return res.status(400).json({ approved: false, error: 'paymentId requerido' });
 
+    const authUser = extractUserFromRequest(req);
+
     if (db.creditedPayments[paymentId]) {
+      const rec = db.creditedPayments[paymentId];
+      const targetUser =
+        (rec.userId ? db.users.find((u) => u.id === rec.userId) : null) || authUser;
       return res.json({
         approved: true,
         newlyCredited: false,
-        ...db.creditedPayments[paymentId],
+        updatedBalance: targetUser ? Number((targetUser.balance || 0).toFixed(2)) : undefined,
+        ...rec,
       });
     }
 
     const payment = await fetchMercadoPagoPayment(paymentId);
     if (payment.status === 'approved') {
       const { newlyCredited, record } = creditPaymentToUser(payment);
-      return res.json({ approved: true, newlyCredited, ...record });
+      const targetUser =
+        (record.userId ? db.users.find((u) => u.id === record.userId) : null) || authUser;
+      return res.json({
+        approved: true,
+        newlyCredited,
+        updatedBalance: targetUser ? Number((targetUser.balance || 0).toFixed(2)) : undefined,
+        ...record,
+      });
     }
 
     return res.json({

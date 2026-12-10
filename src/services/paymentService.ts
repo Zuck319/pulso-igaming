@@ -46,6 +46,7 @@ export interface LiveCryptoRates {
 export interface MercadoPagoVerificationResponse {
   approved: boolean;
   newlyCredited?: boolean;
+  updatedBalance?: number;
   paymentId?: string;
   amount?: number;
   status?: string;
@@ -197,12 +198,15 @@ class PaymentService {
     }
     try {
       const resp = await fetch(
-        `${this.baseUrl}/mercadopago/verify/${encodeURIComponent(paymentId)}`
+        `${this.baseUrl}/mercadopago/verify/${encodeURIComponent(paymentId)}`,
+        { headers: authService.getAuthHeaders() }
       );
       const json = await resp.json().catch(() => ({}));
       return {
         approved: Boolean(json?.approved),
         newlyCredited: Boolean(json?.newlyCredited),
+        updatedBalance:
+          typeof json?.updatedBalance === 'number' ? json.updatedBalance : undefined,
         paymentId: json?.paymentId || paymentId,
         amount: Number(json?.amount || 0),
         status: json?.status,
