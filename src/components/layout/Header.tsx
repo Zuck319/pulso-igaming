@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Eye, EyeOff, LogIn, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Shield, SlidersHorizontal } from 'lucide-react';
 import { useApp, type MainSection } from '../../context/AppContext';
 import { cn, formatCurrency } from '../../utils/formatters';
@@ -80,17 +81,22 @@ export const Header: React.FC = () => {
                   onClick={() => handleNav(item.id)}
                   className={cn(
                     'relative flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer',
-                    active
-                      ? 'text-white bg-white/[0.07]'
-                      : 'text-[#9CA3AF] hover:text-white hover:bg-white/[0.03]'
+                    active ? 'text-white' : 'text-[#9CA3AF] hover:text-white'
                   )}
                 >
-                  {item.id === 'admin' && <Shield className="h-3.5 w-3.5 text-[#10B981]" />}
-                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="headerActivePill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-white/[0.08]"
+                    />
+                  )}
+                  {item.id === 'admin' && <Shield className="relative z-10 h-3.5 w-3.5 text-[#10B981]" />}
+                  <span className="relative z-10">{item.label}</span>
                   {item.badge !== undefined && (
                     <span
                       className={cn(
-                        'font-mono text-[10px] font-semibold tabular-nums',
+                        'relative z-10 font-mono text-[10px] font-semibold tabular-nums',
                         item.id === 'sports' ? 'text-[#10B981]' : 'text-[#9CA3AF]'
                       )}
                     >

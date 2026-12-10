@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AdminWithdrawalsView } from './components/admin/AdminWithdrawalsView';
 import { AuthModal } from './components/auth/AuthModal';
@@ -15,10 +15,37 @@ import { SportsHub } from './components/sports/SportsHub';
 import { MyBetsView } from './components/wallet/MyBetsView';
 import { TransactionHistoryView } from './components/wallet/TransactionHistoryView';
 import { WalletModal } from './components/wallet/WalletModal';
-import { AppProvider, useApp } from './context/AppContext';
+import { AppProvider, useApp, type MainSection } from './context/AppContext';
+
+const SECTION_ORDER: MainSection[] = ['sports', 'casino', 'standings', 'my_bets', 'history', 'admin'];
+
+const pageVariants = {
+  enter: (dir: number) => ({
+    opacity: 0,
+    x: dir >= 0 ? 32 : -32,
+    scale: 0.985,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: dir >= 0 ? -24 : 24,
+    scale: 0.985,
+  }),
+};
 
 const AppShell: React.FC = () => {
   const { activeSection } = useApp();
+  const prevIndexRef = useRef<number>(0);
+  const currentIndex = SECTION_ORDER.indexOf(activeSection);
+  const direction = currentIndex >= prevIndexRef.current ? 1 : -1;
+
+  useEffect(() => {
+    prevIndexRef.current = currentIndex;
+  }, [currentIndex]);
 
   return (
     <div className="min-h-screen bg-[#0A0C10] text-[#F3F4F6] flex flex-col">
@@ -28,15 +55,17 @@ const AppShell: React.FC = () => {
         <Sidebar />
 
         {/* Center Main Stage */}
-        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-12">
+        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-12 overflow-x-clip">
           <div className="mx-auto max-w-[1080px]">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" custom={direction}>
               <motion.div
                 key={activeSection}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
+                custom={direction}
+                variants={pageVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               >
                 {activeSection === 'sports' && <SportsHub />}
                 {activeSection === 'standings' && <LiveStandingsView />}

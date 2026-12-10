@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { SLOT_CATEGORIES } from '../../data/casinoData';
 import { useApp } from '../../context/AppContext';
@@ -75,12 +76,18 @@ export const CasinoHub: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {games.map((game) => (
-            <SlotCard
+          {games.map((game, idx) => (
+            <motion.div
               key={game.id}
-              game={game}
-              onPlay={(g, mode) => openCasinoGame(g, mode)}
-            />
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: idx * 0.035, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <SlotCard
+                game={game}
+                onPlay={(g, mode) => openCasinoGame(g, mode)}
+              />
+            </motion.div>
           ))}
         </div>
       )}
