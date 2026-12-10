@@ -25,7 +25,7 @@ export const CasinoHub: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* SALA VIP Highlights Bar */}
-      <div className="flex items-center gap-3 overflow-x-auto no-scrollbar rounded-xl border border-[#D4A853]/25 bg-gradient-to-r from-[#0A1F1A]/90 via-[#0C1524]/90 to-[#141118]/90 px-3 py-2 text-xs shadow-[0_6px_24px_rgba(0,0,0,0.35)]">
+      <div className="flex items-center gap-3 overflow-x-auto no-scrollbar rounded-xl border border-purple-400/25 bg-gradient-to-r from-[#240B29]/90 via-[#0E1733]/90 to-[#2B0A16]/90 px-3 py-2 text-xs shadow-[0_6px_24px_rgba(0,0,0,0.4)]">
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#10B981]/15 border border-[#10B981]/30 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#34D399]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] live-dot" />
           Sala VIP
@@ -56,7 +56,7 @@ export const CasinoHub: React.FC = () => {
       </div>
 
       {/* Luxury VIP Casino Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#D4A853]/30 bg-gradient-to-br from-[#0A221D] via-[#0B1626] to-[#19120A] p-6 sm:p-8 shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
+      <div className="relative overflow-hidden rounded-2xl border border-purple-400/30 bg-gradient-to-br from-[#2B0B2E] via-[#0E1635] to-[#320A19] p-6 sm:p-8 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
         {/* Ornamental Gold Corner Brackets */}
         <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 h-5 w-5 border-t-2 border-l-2 border-[#D4A853]/55 rounded-tl-sm" />
         <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 h-5 w-5 border-t-2 border-r-2 border-[#D4A853]/55 rounded-tr-sm" />
@@ -78,7 +78,7 @@ export const CasinoHub: React.FC = () => {
         {/* Ambient Spotlights */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-56 w-[520px] rounded-full bg-[radial-gradient(circle,rgba(212,168,83,0.22)_0%,rgba(16,185,129,0.12)_50%,transparent_75%)] blur-2xl"
+          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-56 w-[520px] rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.28)_0%,rgba(225,29,72,0.18)_48%,transparent_75%)] blur-2xl"
         />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">

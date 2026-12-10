@@ -44,7 +44,7 @@ export const Header: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#D4A853]/20 bg-gradient-to-r from-[#071614]/95 via-[#091320]/95 to-[#071614]/95 backdrop-blur-xl shadow-[0_6px_28px_rgba(0,0,0,0.45)]">
+    <header className="sticky top-0 z-40 border-b border-purple-400/20 bg-gradient-to-r from-[#17091F]/95 via-[#0B1228]/95 to-[#1F0814]/95 backdrop-blur-xl shadow-[0_6px_28px_rgba(0,0,0,0.5)]">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6 gap-4">
         {/* Left: Luxury Brand + Clean Nav */}
         <div className="flex items-center gap-6 min-w-0">
@@ -63,8 +63,8 @@ export const Header: React.FC = () => {
               onClick={() => handleNav('sports')}
               className="flex items-center gap-2.5 cursor-pointer group"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D4A853]/45 bg-gradient-to-br from-[#10B981]/25 via-[#0A1F1A] to-[#D4A853]/25 shadow-[0_0_14px_rgba(212,168,83,0.35)] group-hover:scale-105 transition-transform">
-                <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#10B981] to-[#FDE68A]" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D4A853]/45 bg-gradient-to-br from-[#9333EA]/35 via-[#1E3A8A]/35 to-[#E11D48]/35 shadow-[0_0_14px_rgba(168,85,247,0.4)] group-hover:scale-105 transition-transform">
+                <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-[#F43F5E] via-[#A855F7] to-[#FDE68A]" />
               </span>
               <div className="flex flex-col items-start leading-none">
                 <span className="font-casino text-base sm:text-lg font-extrabold tracking-wider casino-gold-text">
@@ -141,7 +141,7 @@ export const Header: React.FC = () => {
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </button>
 
-          <div className="flex items-center gap-2 rounded-xl border border-[#D4A853]/25 bg-[#081517]/90 pl-3 pr-1.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+          <div className="flex items-center gap-2 rounded-xl border border-purple-400/25 bg-[#0D0A1B]/90 pl-3 pr-1.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
             <button
               type="button"
               onClick={() => openWalletModal('deposit')}

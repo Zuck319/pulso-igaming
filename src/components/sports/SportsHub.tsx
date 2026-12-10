@@ -109,12 +109,12 @@ export const SportsHub: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Stadium Sportsbook Header */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#10B981]/30 bg-gradient-to-br from-[#09231D] via-[#0B1726] to-[#081519] p-5 sm:p-6 shadow-[0_14px_42px_rgba(0,0,0,0.45)]">
-        <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 border-t-2 border-l-2 border-[#10B981]/50 rounded-tl-sm" />
-        <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 h-4 w-4 border-t-2 border-r-2 border-[#10B981]/50 rounded-tr-sm" />
+      <div className="relative overflow-hidden rounded-2xl border border-blue-400/25 bg-gradient-to-br from-[#0C1838] via-[#170D2E] to-[#280A18] p-5 sm:p-6 shadow-[0_14px_42px_rgba(0,0,0,0.5)]">
+        <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 border-t-2 border-l-2 border-blue-400/50 rounded-tl-sm" />
+        <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 h-4 w-4 border-t-2 border-r-2 border-rose-400/50 rounded-tr-sm" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.24)_0%,transparent_70%)] blur-2xl"
+          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.26)_0%,rgba(225,29,72,0.16)_55%,transparent_75%)] blur-2xl"
         />
 
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
