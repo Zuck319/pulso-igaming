@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Flame, ShieldCheck } from 'lucide-react';
-import { secureRandom } from '../../../services/slotsService';
+import { secureInt, secureRandom } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
 import type { InHouseGameProps } from './types';
@@ -88,6 +88,189 @@ const ChickenSVG: React.FC<{ crashed?: boolean }> = ({ crashed }) => (
   </svg>
 );
 
+type DeathCauseId = 'car' | 'trashcan' | 'rostizado' | 'bucket' | 'meteor' | 'ufo' | 'piano';
+
+interface DeathCause {
+  id: DeathCauseId;
+  badge: string;
+  headline: (lane: number) => string;
+}
+
+const DEATH_CAUSES: DeathCause[] = [
+  {
+    id: 'car',
+    badge: '🚗 ATROPELLADO',
+    headline: (lane) => `🚗 ¡Lo atropelló un deportivo en el carril #${lane}!`,
+  },
+  {
+    id: 'trashcan',
+    badge: '🗑️ BOTE DE BASURA',
+    headline: (lane) => `🗑️ ¡Le cayó un bote de basura del cielo en el carril #${lane}!`,
+  },
+  {
+    id: 'rostizado',
+    badge: '🍗 POLLO ROSTIZADO',
+    headline: (lane) => `🔥 ¡Llegó el de la rosticería y lo hizo pollo rostizado en el carril #${lane}!`,
+  },
+  {
+    id: 'bucket',
+    badge: '🪣 CUBETA FRITA',
+    headline: (lane) => `🍗 ¡Lo metieron directo a una cubeta de pollo frito en el carril #${lane}!`,
+  },
+  {
+    id: 'meteor',
+    badge: '☄️ METEORITO',
+    headline: (lane) => `☄️ ¡Le cayó un meteorito del espacio en el carril #${lane}!`,
+  },
+  {
+    id: 'ufo',
+    badge: '🛸 ABDUCIDO',
+    headline: (lane) => `🛸 ¡Un OVNI abdujo al pollo en el carril #${lane}!`,
+  },
+  {
+    id: 'piano',
+    badge: '🎹 PIANO DE COLA',
+    headline: (lane) => `🎹 ¡Le cayó un piano de cola de caricatura en el carril #${lane}!`,
+  },
+];
+
+const RandomDeathVisual: React.FC<{ cause: DeathCauseId }> = ({ cause }) => {
+  switch (cause) {
+    case 'trashcan':
+      return (
+        <motion.div
+          initial={{ y: -120, rotate: -22, scale: 0.7 }}
+          animate={{ y: 0, rotate: [0, -8, 6, 0], scale: 1 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 16 }}
+          className="flex flex-col items-center"
+        >
+          <svg viewBox="0 0 56 56" className="w-14 h-14 drop-shadow-[0_8px_12px_rgba(0,0,0,0.75)]">
+            <rect x="13" y="16" width="30" height="32" rx="4" fill="#64748B" stroke="#CBD5E1" strokeWidth="1.8" />
+            <line x1="21" y1="21" x2="21" y2="43" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="28" y1="21" x2="28" y2="43" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="35" y1="21" x2="35" y2="43" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" />
+            <rect x="9" y="10" width="38" height="6" rx="2.5" fill="#94A3B8" stroke="#E2E8F0" strokeWidth="1.2" transform="rotate(-12 28 13)" />
+            <path d="M22 8 Q28 3 34 8" fill="none" stroke="#CBD5E1" strokeWidth="2.2" transform="rotate(-12 28 13)" />
+            <text x="28" y="53" textAnchor="middle" fontSize="9" fontWeight="900" fill="#FDE047">¡BONK!</text>
+          </svg>
+        </motion.div>
+      );
+
+    case 'rostizado':
+      return (
+        <motion.div
+          initial={{ scale: 0.3, rotate: -180 }}
+          animate={{ scale: 1.05, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 15 }}
+          className="flex flex-col items-center"
+        >
+          <svg viewBox="0 0 60 60" className="w-14 h-14 drop-shadow-[0_6px_16px_rgba(249,115,22,0.7)]">
+            {/* Fire glow */}
+            <path d="M12 52 Q20 36 28 46 Q34 32 42 46 Q48 38 50 52 Z" fill="#F97316" />
+            <path d="M18 52 Q24 41 30 48 Q36 39 43 52 Z" fill="#FACC15" />
+            {/* Spit rod */}
+            <line x1="4" y1="30" x2="56" y2="30" stroke="#CBD5E1" strokeWidth="2.8" strokeLinecap="round" />
+            {/* Golden Roasted Chicken */}
+            <ellipse cx="30" cy="30" rx="15" ry="11" fill="#B45309" stroke="#F59E0B" strokeWidth="1.5" />
+            <ellipse cx="26" cy="26" rx="6" ry="3.5" fill="#F59E0B" opacity="0.55" />
+            <circle cx="44" cy="24" r="3.5" fill="#FEF3C7" />
+            <circle cx="44" cy="36" r="3.5" fill="#FEF3C7" />
+          </svg>
+        </motion.div>
+      );
+
+    case 'bucket':
+      return (
+        <motion.div
+          initial={{ y: -120, scale: 0.7 }}
+          animate={{ y: 0, scale: 1.05 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 16 }}
+          className="flex flex-col items-center"
+        >
+          <svg viewBox="0 0 60 64" className="w-14 h-15 drop-shadow-[0_8px_14px_rgba(220,38,38,0.65)]">
+            {/* Crispy drumsticks poking out */}
+            <ellipse cx="22" cy="17" rx="7" ry="9" fill="#D97706" transform="rotate(-18 22 17)" />
+            <ellipse cx="38" cy="17" rx="7" ry="9" fill="#B45309" transform="rotate(18 38 17)" />
+            <ellipse cx="30" cy="14" rx="7" ry="8" fill="#F59E0B" />
+            {/* Red & white striped bucket */}
+            <polygon points="10,22 50,22 44,58 16,58" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="19,22 25,22 23,58 19,58" fill="#FFFFFF" />
+            <polygon points="35,22 41,22 41,58 37,58" fill="#FFFFFF" />
+            <rect x="15" y="34" width="30" height="14" rx="3" fill="#111827" />
+            <text x="30" y="44" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="900">PFC</text>
+          </svg>
+        </motion.div>
+      );
+
+    case 'meteor':
+      return (
+        <motion.div
+          initial={{ x: 60, y: -140, scale: 0.5 }}
+          animate={{ x: 0, y: 0, scale: 1.12 }}
+          transition={{ duration: 0.24, ease: 'easeIn' }}
+          className="flex flex-col items-center"
+        >
+          <svg viewBox="0 0 60 60" className="w-14 h-14 drop-shadow-[0_0_18px_rgba(249,115,22,0.85)]">
+            <polygon points="30,4 54,18 38,34" fill="#F97316" opacity="0.75" />
+            <polygon points="34,10 50,22 36,34" fill="#FDE047" opacity="0.85" />
+            <circle cx="28" cy="36" r="15" fill="#7C2D12" stroke="#F97316" strokeWidth="2.5" />
+            <circle cx="23" cy="32" r="3.5" fill="#431407" />
+            <circle cx="33" cy="40" r="4" fill="#431407" />
+            <circle cx="25" cy="43" r="2.2" fill="#F59E0B" />
+          </svg>
+        </motion.div>
+      );
+
+    case 'ufo':
+      return (
+        <motion.div
+          initial={{ y: -90, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.35 }}
+          className="flex flex-col items-center"
+        >
+          <svg viewBox="0 0 60 64" className="w-14 h-16 drop-shadow-[0_0_16px_rgba(16,185,129,0.7)]">
+            {/* Tractor Beam */}
+            <polygon points="22,24 38,24 52,62 8,62" fill="rgba(16,185,129,0.35)" />
+            {/* Saucer */}
+            <ellipse cx="30" cy="19" rx="11" ry="8" fill="#38BDF8" opacity="0.85" />
+            <ellipse cx="30" cy="22" rx="22" ry="7" fill="#64748B" stroke="#E2E8F0" strokeWidth="1.5" />
+            <circle cx="18" cy="22" r="2" fill="#00E676" />
+            <circle cx="30" cy="24" r="2" fill="#FACC15" />
+            <circle cx="42" cy="22" r="2" fill="#00E676" />
+            {/* Floating Mini Chicken inside beam */}
+            <text x="30" y="48" textAnchor="middle" fontSize="14">🐔</text>
+          </svg>
+        </motion.div>
+      );
+
+    case 'piano':
+      return (
+        <motion.div
+          initial={{ y: -140, scale: 0.8 }}
+          animate={{ y: 0, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 16 }}
+          className="flex flex-col items-center"
+        >
+          <svg viewBox="0 0 60 56" className="w-14 h-14 drop-shadow-[0_8px_14px_rgba(0,0,0,0.85)]">
+            <rect x="8" y="14" width="44" height="30" rx="5" fill="#0F172A" stroke="#94A3B8" strokeWidth="1.8" />
+            {/* White & Black Keys */}
+            <rect x="12" y="34" width="36" height="8" rx="1.5" fill="#FFFFFF" />
+            {[16, 22, 30, 36, 42].map((x) => (
+              <rect key={x} x={x} y="34" width="3.2" height="5" fill="#0F172A" />
+            ))}
+            <text x="14" y="11" fill="#FDE047" fontSize="11">♪</text>
+            <text x="44" y="12" fill="#38BDF8" fontSize="11">♫</text>
+          </svg>
+        </motion.div>
+      );
+
+    case 'car':
+    default:
+      return <ChickenSVG crashed />;
+  }
+};
+
 export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
   availableBalance,
   onDebit,
@@ -100,6 +283,7 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
   const [activeBet, setActiveBet] = useState<number>(0);
   const [currentLane, setCurrentLane] = useState<number>(0);
   const [hitLane, setHitLane] = useState<number | null>(null);
+  const [deathCause, setDeathCause] = useState<DeathCause | null>(null);
   const [lastWin, setLastWin] = useState<number>(0);
 
   const cfg = DIFFICULTIES[difficulty];
@@ -124,6 +308,7 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
     setActiveBet(bet);
     setCurrentLane(0);
     setHitLane(null);
+    setDeathCause(null);
     setLastWin(0);
     setPhase('playing');
   };
@@ -134,9 +319,11 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
     const roll = secureRandom();
 
     if (roll < cfg.crashChance) {
+      const randomCause = DEATH_CAUSES[secureInt(0, DEATH_CAUSES.length - 1)];
       casinoSounds.pop();
       setCurrentLane(nextLane);
       setHitLane(nextLane);
+      setDeathCause(randomCause);
       setPhase('splat');
       return;
     }
@@ -283,9 +470,10 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
               ¡Pollo a salvo! Ganaste {formatCurrency(lastWin)} ({currentMult.toFixed(2)}x)
             </span>
           )}
-          {phase === 'splat' && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-[#FF4D5E]/20 border border-[#FF4D5E]/45 px-3 py-1 text-xs font-black text-[#FF8A95]">
-              <Flame className="h-3.5 w-3.5" /> ¡Atropellado en el carril #{hitLane}!
+          {phase === 'splat' && hitLane !== null && (
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF4D5E]/20 border border-[#FF4D5E]/45 px-3 py-1 text-xs font-black text-[#FF8A95]">
+              <Flame className="h-3.5 w-3.5 shrink-0" />
+              {deathCause ? deathCause.headline(hitLane) : `¡Eliminado en el carril #${hitLane}!`}
             </span>
           )}
         </div>
@@ -336,16 +524,16 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
                       : 'bg-[#181C24]'
                   )}
                 >
-                  {/* Animated Top-Down SVG Car with Headlights */}
-                  {!passed && (
+                  {/* Animated Top-Down SVG Car with Headlights (pauses on hit only if deathCause is 'car') */}
+                  {!passed && !(isHit && deathCause && deathCause.id !== 'car') && (
                     <motion.div
                       animate={
-                        isHit
+                        isHit && deathCause?.id === 'car'
                           ? { y: 105 }
                           : { y: goingDown ? [-85, 340] : [340, -85] }
                       }
                       transition={
-                        isHit
+                        isHit && deathCause?.id === 'car'
                           ? { duration: 0.18 }
                           : {
                               duration: 1.85 + (idx % 3) * 0.55,
@@ -373,16 +561,20 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
                     )}
                   </div>
 
-                  {/* Center Manhole / Chicken */}
-                  <div className="relative z-10 flex items-center justify-center h-12">
+                  {/* Center Manhole / Chicken / Random Death Animation */}
+                  <div className="relative z-10 flex items-center justify-center h-14">
                     {isCurrent ? (
-                      <motion.div
-                        initial={{ scale: 0.5, y: -16 }}
-                        animate={{ scale: 1, y: 0 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                      >
-                        <ChickenSVG crashed={isHit} />
-                      </motion.div>
+                      isHit && deathCause ? (
+                        <RandomDeathVisual cause={deathCause.id} />
+                      ) : (
+                        <motion.div
+                          initial={{ scale: 0.5, y: -16 }}
+                          animate={{ scale: 1, y: 0 }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+                        >
+                          <ChickenSVG crashed={isHit} />
+                        </motion.div>
+                      )
                     ) : (
                       <div
                         className={cn(
