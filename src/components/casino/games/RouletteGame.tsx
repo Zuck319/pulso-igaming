@@ -118,17 +118,39 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
   }, []);
 
   const totalStake = useMemo(
-    () => Object.values(bets).reduce((sum, v) => sum + v, 0),
+    () => Number(Object.values(bets).reduce((sum, v) => sum + v, 0).toFixed(2)),
     [bets]
   );
 
+  const remainingBalance = Math.max(0, Number((availableBalance - totalStake).toFixed(2)));
+
   const placeChip = (key: BetKey) => {
     if (spinning) return;
+    const remaining = Number(Math.max(0, availableBalance - totalStake).toFixed(2));
+    if (remaining <= 0) {
+      onInsufficientBalance();
+      return;
+    }
+    const toAdd = Number(Math.min(selectedChip, remaining).toFixed(2));
+    if (toAdd <= 0) return;
+
     casinoSounds.chip();
     setBets((prev) => ({
       ...prev,
-      [key]: Number(((prev[key] || 0) + selectedChip).toFixed(2)),
+      [key]: Number(((prev[key] || 0) + toAdd).toFixed(2)),
     }));
+  };
+
+  const handleRebet = () => {
+    if (spinning) return;
+    const lastTotal = Object.values(lastBets).reduce((s, v) => s + v, 0);
+    if (lastTotal <= 0) return;
+    if (lastTotal > availableBalance) {
+      onInsufficientBalance();
+      return;
+    }
+    casinoSounds.chip();
+    setBets(lastBets);
   };
 
   const handleSpin = () => {
@@ -204,6 +226,9 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
           onCredit(payout, `Ruleta Europea (#${winningNumber})`);
         } else {
           casinoSounds.loss();
+        }
+        if (availableBalance - totalStake + payout < totalStake) {
+          setBets({});
         }
         setSpinning(false);
       }
@@ -397,6 +422,9 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
               <span className="font-mono text-lg font-black text-white">
                 {formatCurrency(totalStake)}
               </span>
+              <span className="block font-mono text-[10px] text-[#6B7280]">
+                Restante: {formatCurrency(remainingBalance)}
+              </span>
             </div>
           </div>
 
@@ -449,7 +477,7 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
               <button
                 type="button"
                 disabled={spinning || Object.keys(lastBets).length === 0}
-                onClick={() => setBets(lastBets)}
+                onClick={handleRebet}
                 className="inline-flex items-center gap-1 rounded-xl border border-[#2A313E] bg-[#181B20] px-2.5 py-2 text-xs font-bold text-[#CBD3E1] hover:text-white cursor-pointer disabled:opacity-40"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Repetir
