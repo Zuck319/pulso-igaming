@@ -1,26 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import {
-  BarChart3,
-  CalendarClock,
-  CheckCircle2,
-  Flame,
-  PlayCircle,
-  Radio,
-  RefreshCw,
-  Search,
-  Sparkles,
-  TrendingUp,
-} from 'lucide-react';
+import { RefreshCw, Search } from 'lucide-react';
 import { SPORT_CATEGORIES } from '../../data/sportsData';
 import { useApp } from '../../context/AppContext';
-import { cn, formatClock } from '../../utils/formatters';
+import { cn } from '../../utils/formatters';
 import { EventDetailView } from './EventDetailView';
 import { HorseRacingSection } from './HorseRacingSection';
 import { LiveStandingsView } from './LiveStandingsView';
 import { MatchCard } from './MatchCard';
-import { OddsButton } from './OddsButton';
-import { TeamBadge } from './TeamBadge';
 
 type FeedTab = 'all' | 'live' | 'upcoming' | 'finished' | 'standings';
 
@@ -31,7 +17,6 @@ export const SportsHub: React.FC = () => {
     setSelectedSport,
     selectedEventId,
     setSelectedEventId,
-    toggleSelection,
     apiStatus,
     syncAllApis,
   } = useApp();
@@ -45,7 +30,6 @@ export const SportsHub: React.FC = () => {
     [events, selectedEventId]
   );
 
-  // Filter by selected sport first to compute available leagues
   const bySport = useMemo(() => {
     if (selectedSport === 'horses') return [];
     return events.filter((ev) => selectedSport === 'all' || ev.sportId === selectedSport);
@@ -61,13 +45,11 @@ export const SportsHub: React.FC = () => {
     return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
   }, [bySport]);
 
-  // Reset league filter when changing sport if no longer present
   const effectiveLeague =
     selectedLeague === 'all' || availableLeagues.some(([name]) => name === selectedLeague)
       ? selectedLeague
       : 'all';
 
-  // Filter by selected league & search query
   const sportFiltered = useMemo(() => {
     return bySport.filter((ev) => {
       if (effectiveLeague !== 'all' && ev.league !== effectiveLeague) return false;
@@ -97,7 +79,6 @@ export const SportsHub: React.FC = () => {
     [sportFiltered]
   );
 
-  // Spotlight: prefer a genuinely LIVE event; otherwise highlight the soonest real UPCOMING event
   const spotlightEvent = useMemo(
     () => liveEvents[0] || upcomingEvents[0] || null,
     [liveEvents, upcomingEvents]
@@ -117,10 +98,55 @@ export const SportsHub: React.FC = () => {
       ? effectiveLeague
       : SPORT_CATEGORIES.find((s) => s.id === selectedSport)?.label || 'Todos los Deportes';
 
+  const feedTabs: { id: FeedTab; label: string; count?: number }[] = [
+    { id: 'all', label: 'Todos', count: liveEvents.length + upcomingEvents.length },
+    { id: 'live', label: 'En Vivo', count: liveEvents.length },
+    { id: 'upcoming', label: 'Próximos', count: upcomingEvents.length },
+    { id: 'finished', label: 'Resultados', count: finishedEvents.length },
+    { id: 'standings', label: 'Tablas' },
+  ];
+
   return (
-    <div className="space-y-4">
-      {/* Horizontal Sport Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+    <div className="space-y-6">
+      {/* Clean Editorial Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            {currentSportLabel}
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-[#6B7280]">
+            {liveEvents.length} en vivo · {upcomingEvents.length} próximos
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {feedTab !== 'standings' && selectedSport !== 'horses' && (
+            <div className="relative flex-1 sm:w-60">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B7280]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar equipo o liga..."
+                className="w-full rounded-lg border border-white/[0.07] bg-[#11141A] pl-8 pr-3 py-2 text-xs text-white placeholder-[#6B7280] focus:border-white/[0.2] focus:outline-none"
+              />
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={apiStatus.isSyncing}
+            onClick={() => void syncAllApis()}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-[#11141A] text-[#9CA3AF] hover:text-white hover:border-white/[0.16] transition-colors cursor-pointer"
+            title="Actualizar marcadores"
+          >
+            <RefreshCw className={cn('h-3.5 w-3.5', apiStatus.isSyncing && 'animate-spin text-[#10B981]')} />
+          </button>
+        </div>
+      </div>
+
+      {/* Minimalist Sport Selector (Text-only, clean) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-white/[0.06] pb-3">
         {SPORT_CATEGORIES.map((sport) => {
           const active = selectedSport === sport.id;
           return (
@@ -132,35 +158,34 @@ export const SportsHub: React.FC = () => {
                 setSelectedLeague('all');
               }}
               className={cn(
-                'shrink-0 flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold border transition-all cursor-pointer',
+                'shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
                 active
-                  ? 'bg-[#00E676] text-[#08120C] border-[#00E676] shadow-[0_0_16px_rgba(0,230,118,0.25)]'
-                  : 'bg-[#181B20] text-[#9BA3B4] border-[#252A35] hover:text-white hover:border-[#363E4F]'
+                  ? 'bg-white text-[#0A0C10] font-semibold'
+                  : 'text-[#9CA3AF] hover:text-white hover:bg-white/[0.04]'
               )}
             >
-              <span>{sport.emoji}</span>
-              <span>{sport.shortLabel}</span>
+              {sport.shortLabel}
             </button>
           );
         })}
       </div>
 
-      {/* Dynamic Leagues & Cups Filter Bar (DFB-Pokal, Saudi Pro League, Copa del Rey, Liga MX, etc.) */}
-      {selectedSport !== 'horses' && availableLeagues.length > 1 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      {/* Subtle League Filter (only when multiple leagues exist) */}
+      {selectedSport !== 'horses' && availableLeagues.length > 1 && feedTab !== 'standings' && (
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setSelectedLeague('all')}
             className={cn(
-              'shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer',
+              'shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer',
               effectiveLeague === 'all'
-                ? 'border-[#FFB300] bg-[#FFB300]/15 text-[#FFB300]'
-                : 'border-[#232833] bg-[#14171D] text-[#8C95A6] hover:text-white'
+                ? 'border-white/[0.2] bg-white/[0.08] text-white'
+                : 'border-white/[0.05] text-[#6B7280] hover:text-white'
             )}
           >
-            Todas las Ligas ({availableLeagues.reduce((acc, [, c]) => acc + c, 0)})
+            Todas las ligas
           </button>
-          {availableLeagues.map(([leagueName, count]) => {
+          {availableLeagues.slice(0, 14).map(([leagueName, count]) => {
             const active = effectiveLeague === leagueName;
             return (
               <button
@@ -168,243 +193,51 @@ export const SportsHub: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedLeague(leagueName)}
                 className={cn(
-                  'shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer',
+                  'shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer',
                   active
-                    ? 'border-[#00E676] bg-[#00E676]/15 text-[#00E676]'
-                    : 'border-[#232833] bg-[#14171D] text-[#9BA3B4] hover:text-white hover:border-[#343C4C]'
+                    ? 'border-white/[0.2] bg-white/[0.08] text-white'
+                    : 'border-white/[0.05] text-[#6B7280] hover:text-white'
                 )}
               >
                 <span>{leagueName}</span>
-                <span className="rounded bg-black/30 px-1 py-0.2 font-mono text-[10px]">
-                  {count}
-                </span>
+                <span className="font-mono text-[10px] opacity-60">{count}</span>
               </button>
             );
           })}
         </div>
       )}
 
-      {/* Clean Minimal Spotlight Banner */}
-      {spotlightEvent && selectedSport !== 'horses' && !searchQuery && (
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl border border-white/[0.07] bg-[#14171D] p-5"
-        >
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-            <div className="space-y-3 flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                {spotlightEvent.isLive ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#FF4D5E]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FF4D5E]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D5E] live-dot" />
-                    EN VIVO
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#00E676]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#00E676]">
-                    <CalendarClock className="h-3 w-3" />
-                    DESTACADO
-                  </span>
-                )}
-                <span className="text-xs font-medium text-[#8C95A6]">{spotlightEvent.league}</span>
-                <span className="font-mono text-xs font-semibold text-[#CBD3E1] tabular-nums">
-                  {spotlightEvent.isLive
-                    ? `${spotlightEvent.period} · ${formatClock(
-                        spotlightEvent.minute,
-                        spotlightEvent.second,
-                        spotlightEvent.sportId
-                      )}`
-                    : spotlightEvent.startTime}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                <div className="flex items-center gap-2.5">
-                  <TeamBadge team={spotlightEvent.home} size="md" />
-                  <span className="font-display text-base sm:text-xl font-extrabold text-white">
-                    {spotlightEvent.home.name}
-                  </span>
-                </div>
-
-                {spotlightEvent.isLive ? (
-                  <div className="rounded-xl bg-[#0F1115] border border-white/[0.08] px-3 py-1 font-mono text-lg sm:text-xl font-black text-white tabular-nums">
-                    {spotlightEvent.home.score} - {spotlightEvent.away.score}
-                  </div>
-                ) : (
-                  <span className="font-mono text-xs font-bold text-[#6E7687]">VS</span>
-                )}
-
-                <div className="flex items-center gap-2.5">
-                  <TeamBadge team={spotlightEvent.away} size="md" />
-                  <span className="font-display text-base sm:text-xl font-extrabold text-white">
-                    {spotlightEvent.away.name}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedEventId(spotlightEvent.id)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#00E676] px-4 py-2 text-xs font-extrabold text-[#08120C] hover:bg-[#22F08B] transition-colors cursor-pointer"
-                >
-                  <PlayCircle className="h-4 w-4" />
-                  {spotlightEvent.isLive ? 'Ver Partido & Cancha' : 'Ver Mercados'}
-                </button>
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#7D8597]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#FFB300]" />
-                  +{spotlightEvent.marketsCount} mercados disponibles
-                </span>
-              </div>
-            </div>
-
-            {/* Instant Main Market Quick Bet Panel */}
-            <div className="xl:w-[310px] shrink-0 rounded-2xl border border-white/[0.06] bg-[#0F1115] p-3.5">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#8C95A6] mb-2">
-                <span>{spotlightEvent.markets[0]?.name}</span>
-                <span className="text-[#00E676] flex items-center gap-1">
-                  <TrendingUp className="h-3 w-3" /> En línea
-                </span>
-              </div>
-              <div
-                className={cn(
-                  'grid gap-2',
-                  spotlightEvent.markets[0]?.selections.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
-                )}
-              >
-                {spotlightEvent.markets[0]?.selections.map((sel) => (
-                  <OddsButton
-                    key={sel.id}
-                    selectionId={sel.id}
-                    label={sel.shortLabel || sel.label}
-                    odds={sel.odds}
-                    movement={sel.movement}
-                    lastUpdated={sel.lastUpdated}
-                    compact
-                    onClick={() =>
-                      toggleSelection({
-                        id: sel.id,
-                        eventId: spotlightEvent.id,
-                        sportId: spotlightEvent.sportId,
-                        eventName: `${spotlightEvent.home.name} vs ${spotlightEvent.away.name}`,
-                        league: spotlightEvent.league,
-                        marketName: spotlightEvent.markets[0].name,
-                        selectionLabel: sel.label,
-                        odds: sel.odds,
-                        initialOdds: sel.odds,
-                        isLive: spotlightEvent.isLive,
-                      })
-                    }
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Horse Racing Dedicated View */}
+      {/* Horse Racing or Standard Feed */}
       {selectedSport === 'horses' ? (
         <HorseRacingSection />
       ) : (
         <>
-          {/* Filter Tabs (Todos / En Vivo / Próximos / Finalizados) + Search + Manual Sync */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
-              <button
-                type="button"
-                onClick={() => setFeedTab('all')}
-                className={cn(
-                  'shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer',
-                  feedTab === 'all'
-                    ? 'border-[#00E676] bg-[#00E676]/15 text-[#00E676]'
-                    : 'border-[#252A35] bg-[#181B20] text-[#9BA3B4] hover:text-white'
-                )}
-              >
-                <Flame className="h-3.5 w-3.5" />
-                En Vivo y Próximos ({liveEvents.length + upcomingEvents.length})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFeedTab('live')}
-                className={cn(
-                  'shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer',
-                  feedTab === 'live'
-                    ? 'border-[#FF4D5E] bg-[#FF4D5E]/15 text-[#FF4D5E]'
-                    : 'border-[#252A35] bg-[#181B20] text-[#9BA3B4] hover:text-white'
-                )}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D5E] live-dot" />
-                En Vivo ({liveEvents.length})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFeedTab('upcoming')}
-                className={cn(
-                  'shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer',
-                  feedTab === 'upcoming'
-                    ? 'border-[#00E676] bg-[#00E676]/15 text-[#00E676]'
-                    : 'border-[#252A35] bg-[#181B20] text-[#9BA3B4] hover:text-white'
-                )}
-              >
-                <CalendarClock className="h-3.5 w-3.5" />
-                Próximos ({upcomingEvents.length})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFeedTab('finished')}
-                className={cn(
-                  'shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer',
-                  feedTab === 'finished'
-                    ? 'border-[#FFB300] bg-[#FFB300]/15 text-[#FFB300]'
-                    : 'border-[#252A35] bg-[#181B20] text-[#9BA3B4] hover:text-white'
-                )}
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Finalizados ({finishedEvents.length})
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFeedTab('standings')}
-                className={cn(
-                  'shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer',
-                  feedTab === 'standings'
-                    ? 'border-[#00E676] bg-[#00E676] text-[#08120C]'
-                    : 'border-[#252A35] bg-[#181B20] text-[#00E676] hover:border-[#00E676]/50'
-                )}
-              >
-                <BarChart3 className="h-3.5 w-3.5" />
-                Tablas En Vivo
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {feedTab !== 'standings' && (
-                <div className="relative flex-1 sm:w-56">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6E7687]" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar equipo o liga..."
-                    className="w-full rounded-xl border border-[#252A35] bg-[#181B20] pl-8 pr-3 py-2 text-xs text-white placeholder-[#6E7687] focus:border-[#00E676] focus:outline-none"
-                  />
-                </div>
-              )}
-
-              <button
-                type="button"
-                disabled={apiStatus.isSyncing}
-                onClick={() => void syncAllApis()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#252A35] bg-[#181B20] text-[#9BA3B4] hover:text-[#00E676] hover:border-[#00E676]/40 transition-colors cursor-pointer"
-                title="Actualizar marcadores reales ESPN"
-              >
-                <RefreshCw className={cn('h-4 w-4', apiStatus.isSyncing && 'animate-spin text-[#00E676]')} />
-              </button>
-            </div>
+          {/* Calm Segmented Feed Tabs */}
+          <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.06] bg-[#11141A] p-1 overflow-x-auto max-w-full no-scrollbar">
+            {feedTabs.map((t) => {
+              const active = feedTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setFeedTab(t.id)}
+                  className={cn(
+                    'shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                    active
+                      ? 'bg-white/[0.09] text-white font-semibold'
+                      : 'text-[#6B7280] hover:text-white'
+                  )}
+                >
+                  {t.id === 'live' && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] live-dot" />
+                  )}
+                  <span>{t.label}</span>
+                  {t.count !== undefined && (
+                    <span className="font-mono text-[10px] opacity-65">{t.count}</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {feedTab === 'standings' ? (
@@ -424,52 +257,30 @@ export const SportsHub: React.FC = () => {
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="h-28 rounded-2xl border border-[#242934] bg-[#181B20] animate-pulse"
+                  className="h-24 rounded-xl border border-white/[0.05] bg-[#11141A] animate-pulse"
                 />
               ))}
             </div>
           ) : (
-            <div className="space-y-6">
-              {/* SECTION 1: GENUINELY LIVE RIGHT NOW */}
+            <div className="space-y-8">
+              {/* LIVE MATCHES */}
               {(feedTab === 'all' || feedTab === 'live') && (
-                <section className="space-y-2.5">
+                <section className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#FF4D5E] live-dot" />
-                      En Vivo Ahora Mismo
-                      <span className="rounded-lg bg-[#FF4D5E]/15 border border-[#FF4D5E]/30 px-2 py-0.5 font-mono text-xs font-bold text-[#FF4D5E]">
-                        {liveEvents.length}
-                      </span>
+                    <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#9CA3AF] flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444] live-dot" />
+                      En Vivo ({liveEvents.length})
                     </h2>
-                    <span className="text-[11px] text-[#7D8597] hidden sm:inline">
-                      Actualización automática cada 30s · ESPN Oficial
-                    </span>
                   </div>
 
                   {liveEvents.length === 0 ? (
-                    <div className="rounded-2xl border border-[#242934] bg-[#15181F] px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1E232D] text-[#7D8597]">
-                          <Radio className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs sm:text-sm font-bold text-white">
-                            No hay partidos jugándose en este instante en {currentSportLabel}
-                          </p>
-                          <p className="text-[11px] text-[#8C95A6]">
-                            Solo mostramos eventos 100% reales en curso. En cuanto inicie un partido aparecerá aquí automáticamente.
-                          </p>
-                        </div>
-                      </div>
-                      {upcomingEvents.length > 0 && feedTab === 'live' && (
-                        <button
-                          type="button"
-                          onClick={() => setFeedTab('upcoming')}
-                          className="shrink-0 rounded-xl bg-[#00E676] px-3.5 py-2 text-xs font-extrabold text-[#08120C] cursor-pointer"
-                        >
-                          Ver {upcomingEvents.length} Próximos
-                        </button>
-                      )}
+                    <div className="rounded-xl border border-white/[0.05] bg-[#11141A] px-5 py-6 text-center">
+                      <p className="text-sm font-medium text-[#D1D5DB]">
+                        No hay partidos en curso en {currentSportLabel}
+                      </p>
+                      <p className="mt-1 text-xs text-[#6B7280]">
+                        Los partidos aparecen aquí automáticamente al comenzar.
+                      </p>
                     </div>
                   ) : (
                     <div className="space-y-2.5">
@@ -485,29 +296,20 @@ export const SportsHub: React.FC = () => {
                 </section>
               )}
 
-              {/* SECTION 2: REAL UPCOMING SCHEDULED MATCHES */}
+              {/* UPCOMING MATCHES */}
               {(feedTab === 'all' || feedTab === 'upcoming') && (
-                <section className="space-y-2.5">
+                <section className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                      <CalendarClock className="h-5 w-5 text-[#00E676]" />
-                      Próximos Partidos · {currentSportLabel}
-                      <span className="rounded-lg bg-[#181B20] border border-[#252A35] px-2 py-0.5 font-mono text-xs font-bold text-[#00E676]">
-                        {upcomingEvents.length}
-                      </span>
+                    <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#9CA3AF]">
+                      Próximos ({upcomingEvents.length})
                     </h2>
-                    <span className="text-[11px] text-[#7D8597] hidden sm:inline">
-                      Ordenados por horario local (MX)
-                    </span>
+                    <span className="text-[11px] text-[#6B7280]">Hora local</span>
                   </div>
 
                   {upcomingEvents.length === 0 ? (
-                    <div className="rounded-2xl border border-[#242934] bg-[#181B20] p-8 text-center">
-                      <p className="text-sm font-bold text-white">
-                        Sin próximos partidos programados en esta categoría
-                      </p>
-                      <p className="mt-1 text-xs text-[#7D8597]">
-                        Prueba seleccionando &quot;Todos&quot; para ver toda la cartelera oficial de Liga MX, Europa, NBA, NFL y MLB.
+                    <div className="rounded-xl border border-white/[0.05] bg-[#11141A] px-5 py-8 text-center">
+                      <p className="text-sm font-medium text-[#D1D5DB]">
+                        Sin partidos programados en esta selección
                       </p>
                     </div>
                   ) : (
@@ -524,22 +326,16 @@ export const SportsHub: React.FC = () => {
                 </section>
               )}
 
-              {/* SECTION 3: RECENT FINISHED MATCHES */}
+              {/* FINISHED MATCHES */}
               {feedTab === 'finished' && (
-                <section className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                      <CheckCircle2 className="h-5 w-5 text-[#FFB300]" />
-                      Resultados Finalizados Recientes
-                      <span className="rounded-lg bg-[#181B20] border border-[#252A35] px-2 py-0.5 font-mono text-xs font-bold text-[#FFB300]">
-                        {finishedEvents.length}
-                      </span>
-                    </h2>
-                  </div>
+                <section className="space-y-3">
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#9CA3AF]">
+                    Resultados Recientes ({finishedEvents.length})
+                  </h2>
 
                   {finishedEvents.length === 0 ? (
-                    <div className="rounded-2xl border border-[#242934] bg-[#181B20] p-8 text-center text-xs text-[#8C95A6]">
-                      No hay resultados finalizados recientes en esta categoría.
+                    <div className="rounded-xl border border-white/[0.05] bg-[#11141A] px-5 py-8 text-center text-xs text-[#6B7280]">
+                      Sin resultados recientes en esta categoría.
                     </div>
                   ) : (
                     <div className="space-y-2.5">

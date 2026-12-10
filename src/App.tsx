@@ -1,6 +1,5 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShieldCheck } from 'lucide-react';
 import { BetSlipPanel } from './components/betslip/BetSlipPanel';
 import { CasinoHub } from './components/casino/CasinoHub';
 import { SlotTheaterModal } from './components/casino/SlotTheaterModal';
@@ -20,22 +19,22 @@ const AppShell: React.FC = () => {
   const { activeSection } = useApp();
 
   return (
-    <div className="min-h-screen bg-[#0F1115] text-[#F4F6FA] flex flex-col">
+    <div className="min-h-screen bg-[#0A0C10] text-[#F3F4F6] flex flex-col">
       <Header />
 
       <div className="flex flex-1 min-h-[calc(100vh-4rem)]">
         <Sidebar />
 
         {/* Center Main Stage */}
-        <main className="flex-1 min-w-0 px-3 sm:px-5 lg:px-6 py-4 sm:py-5 pb-24 lg:pb-10">
-          <div className="mx-auto max-w-[1160px]">
+        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-12">
+          <div className="mx-auto max-w-[1080px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeSection}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
               >
                 {activeSection === 'sports' && <SportsHub />}
                 {activeSection === 'standings' && <LiveStandingsView />}
@@ -45,32 +44,24 @@ const AppShell: React.FC = () => {
               </motion.div>
             </AnimatePresence>
 
-            {/* Minimal Responsible Gaming Footer */}
-            <footer className="mt-10 border-t border-[#20242E] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#6E7687]">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-[#2C3240] bg-[#181B20] font-mono text-[10px] font-extrabold text-[#FFB300]">
+            {/* Minimal Editorial Footer */}
+            <footer className="mt-14 border-t border-white/[0.05] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#6B7280]">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-5 px-1.5 items-center justify-center rounded border border-white/[0.1] font-mono text-[10px] font-semibold text-[#9CA3AF]">
                   18+
                 </span>
-                <span>
-                  PULSO México · Juega con responsabilidad. Conectado a APIs deportivas y cripto en tiempo real.
-                </span>
+                <span>PULSO México · Juega con responsabilidad.</span>
               </div>
-              <div className="flex items-center gap-1.5 text-[#8C95A6]">
-                <ShieldCheck className="h-4 w-4 text-[#00E676]" />
-                <span>ESPN API · CoinGecko FX · HLS.js · SPEI · OXXO Pay</span>
-              </div>
+              <span>Mercado Pago · SPEI · PULSO Originals</span>
             </footer>
           </div>
         </main>
 
-        {/* Smart Bet Slip (Docked on Desktop / Drawer on Mobile) */}
+        {/* Smart Bet Slip */}
         <BetSlipPanel />
       </div>
 
-      {/* Mobile-First Bottom Navigation */}
       <MobileNav />
-
-      {/* Modals & Toasts */}
       <SlotTheaterModal />
       <WalletModal />
       <ApiStatusModal />
