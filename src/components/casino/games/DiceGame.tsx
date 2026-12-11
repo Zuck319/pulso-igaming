@@ -2,10 +2,58 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeftRight, Dices } from 'lucide-react';
 import { secureRandom } from '../../../services/slotsService';
+import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
 import type { InHouseGameProps } from './types';
 
 const CHIPS = [1, 5, 10, 25, 50, 100];
+
+const PIP_POSITIONS: Record<number, [number, number][]> = {
+  1: [[32, 32]],
+  2: [[18, 18], [46, 46]],
+  3: [[18, 18], [32, 32], [46, 46]],
+  4: [[18, 18], [46, 18], [18, 46], [46, 46]],
+  5: [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]],
+  6: [[18, 16], [46, 16], [18, 32], [46, 32], [18, 48], [46, 48]],
+};
+
+const GlossyDie3DSVG: React.FC<{ face: number; accent?: 'emerald' | 'crimson' | 'white' }> = ({
+  face,
+  accent = 'white',
+}) => {
+  const pips = PIP_POSITIONS[Math.max(1, Math.min(6, face))] || PIP_POSITIONS[5];
+  const bg =
+    accent === 'emerald'
+      ? 'url(#dieGreen)'
+      : accent === 'crimson'
+      ? 'url(#dieRed)'
+      : 'url(#dieIvory)';
+  const pipFill = accent === 'white' ? '#0F172A' : '#FFFFFF';
+
+  return (
+    <svg viewBox="0 0 64 64" className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_12px_18px_rgba(0,0,0,0.65)]">
+      <defs>
+        <linearGradient id="dieIvory" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#CBD5E1" />
+        </linearGradient>
+        <linearGradient id="dieGreen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#34D399" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+        <linearGradient id="dieRed" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FB7185" />
+          <stop offset="100%" stopColor="#BE123C" />
+        </linearGradient>
+      </defs>
+      <rect x="4" y="4" width="56" height="56" rx="13" fill={bg} stroke="rgba(255,255,255,0.45)" strokeWidth="1.5" />
+      <rect x="8" y="8" width="48" height="20" rx="8" fill="rgba(255,255,255,0.18)" />
+      {pips.map(([cx, cy], idx) => (
+        <circle key={idx} cx={cx} cy={cy} r="5.2" fill={pipFill} />
+      ))}
+    </svg>
+  );
+};
 
 export const DiceGame: React.FC<InHouseGameProps> = ({
   availableBalance,
@@ -18,6 +66,7 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
   const [condition, setCondition] = useState<'over' | 'under'>('over');
   const [lastRoll, setLastRoll] = useState<number | null>(null);
   const [lastWon, setLastWon] = useState<boolean | null>(null);
+  const [rollCount, setRollCount] = useState<number>(0);
   const [history, setHistory] = useState<{ roll: number; won: boolean }[]>([]);
 
   const winChance = useMemo(() => {
@@ -41,29 +90,36 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
     const won = condition === 'over' ? roll > target : roll < target;
     setLastRoll(roll);
     setLastWon(won);
+    setRollCount((c) => c + 1);
     setHistory((prev) => [{ roll, won }, ...prev].slice(0, 14));
 
     if (won) {
       const payout = Number((bet * multiplier).toFixed(2));
+      if (multiplier >= 3) casinoSounds.bigWin();
+      else casinoSounds.win();
       onCredit(payout, `Dados (${multiplier.toFixed(2)}x)`);
+    } else {
+      casinoSounds.loss();
     }
   };
 
+  const die1 = lastRoll !== null ? (Math.floor(lastRoll) % 6) + 1 : 6;
+  const die2 = lastRoll !== null ? (Math.floor(lastRoll * 10) % 6) + 1 : 5;
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      {/* Left Controls */}
-      <div className="lg:col-span-4 rounded-2xl border border-[#252C38] bg-[#14171D] p-4 space-y-4">
+      <div className="lg:col-span-4 rounded-2xl border border-white/[0.07] bg-[#11141A] p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#9BA3B4]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
             Apuesta (MXN)
           </span>
-          <span className="font-mono text-xs text-[#00E676] font-bold">
+          <span className="font-mono text-xs text-[#10B981] font-semibold">
             Disp: {formatCurrency(availableBalance)}
           </span>
         </div>
 
         <div className="relative">
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-[#7D8597]">
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-[#6B7280]">
             $
           </span>
           <input
@@ -71,9 +127,9 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
             min={1}
             value={bet || ''}
             onChange={(e) => setBet(Math.max(1, Number(e.target.value)))}
-            className="w-full rounded-xl border border-[#2B3240] bg-[#0F1115] pl-7 pr-14 py-2.5 font-mono text-base font-extrabold text-white focus:border-[#00E676] focus:outline-none"
+            className="w-full rounded-xl border border-white/[0.08] bg-[#0A0C10] pl-7 pr-14 py-2.5 font-mono text-base font-bold text-white focus:border-white/[0.2] focus:outline-none"
           />
-          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6E7687]">
+          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] text-[#6B7280]">
             MXN
           </span>
         </div>
@@ -83,12 +139,15 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
             <button
               key={c}
               type="button"
-              onClick={() => setBet(c)}
+              onClick={() => {
+                casinoSounds.chip();
+                setBet(c);
+              }}
               className={cn(
-                'rounded-lg border py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer',
+                'rounded-lg border py-1.5 font-mono text-xs font-semibold transition-colors cursor-pointer',
                 bet === c
-                  ? 'border-[#00E676] bg-[#00E676]/15 text-[#00E676]'
-                  : 'border-[#262C38] bg-[#181B20] text-[#CBD3E1] hover:text-white'
+                  ? 'border-[#10B981] bg-[#10B981]/15 text-[#10B981]'
+                  : 'border-white/[0.06] bg-[#161A22] text-[#CBD5E1]'
               )}
             >
               ${c}
@@ -96,9 +155,9 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
           ))}
         </div>
 
-        <div className="rounded-xl border border-[#242A36] bg-[#0F1115] p-3 flex items-center justify-between text-xs">
-          <span className="text-[#8C95A6]">Pago si ganas</span>
-          <span className="font-mono text-base font-black text-[#00E676]">
+        <div className="rounded-xl border border-white/[0.06] bg-[#0A0C10] p-3 flex items-center justify-between text-xs">
+          <span className="text-[#9CA3AF]">Pago si ganas</span>
+          <span className="font-mono text-base font-bold text-[#10B981]">
             {formatCurrency(bet * multiplier)}
           </span>
         </div>
@@ -106,30 +165,28 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
         <button
           type="button"
           onClick={handleRoll}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#00E676] py-3.5 text-sm font-black text-[#08120C] shadow-[0_8px_24px_rgba(0,230,118,0.3)] hover:bg-[#22F08C] transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#10B981] py-3 text-sm font-bold text-[#06130E] hover:bg-[#34D399] transition-colors cursor-pointer active:scale-95"
         >
           <Dices className="h-4 w-4" />
-          Lanzar Dado ({formatCurrency(bet)})
+          Lanzar Dados ({formatCurrency(bet)})
         </button>
       </div>
 
-      {/* Right Interactive Slider Board */}
-      <div className="lg:col-span-8 rounded-2xl border border-[#252C38] bg-[#0B0E14] p-5 sm:p-6 flex flex-col justify-between gap-6 min-h-[340px]">
-        {/* History */}
+      <div className="lg:col-span-8 rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top,#122238_0%,#0B0D13_75%)] p-5 sm:p-6 flex flex-col justify-between gap-5 min-h-[350px]">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {history.length === 0 ? (
-            <span className="text-xs text-[#6E7687]">
-              Desliza el objetivo para ajustar tu probabilidad y multiplicador
+            <span className="text-xs text-[#6B7280]">
+              Ajusta tu rango objetivo y lanza los dados 3D
             </span>
           ) : (
             history.map((item, idx) => (
               <span
                 key={idx}
                 className={cn(
-                  'shrink-0 rounded-lg px-2.5 py-1 font-mono text-xs font-black',
+                  'shrink-0 rounded-lg px-2.5 py-1 font-mono text-xs font-bold',
                   item.won
-                    ? 'bg-[#00E676]/20 text-[#00E676]'
-                    : 'bg-[#FF4D5E]/15 text-[#FF8A95]'
+                    ? 'bg-[#10B981]/20 text-[#10B981]'
+                    : 'bg-[#EF4444]/15 text-[#FCA5A5]'
                 )}
               >
                 {item.roll.toFixed(2)}
@@ -138,57 +195,77 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
           )}
         </div>
 
-        {/* Visual Roll Result + Slider */}
-        <div className="space-y-6 my-auto">
-          <div className="text-center">
-            <span className="text-[11px] uppercase tracking-wider font-bold text-[#7D8597]">
-              Resultado del Dado (0.00 – 99.99)
-            </span>
+        <div className="flex flex-col items-center gap-4 my-auto">
+          <div className="flex items-center justify-center gap-5">
             <motion.div
-              key={lastRoll ?? 'idle'}
-              initial={{ scale: 0.85, opacity: 0.4 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className={cn(
-                'mt-1 font-mono text-5xl sm:text-6xl font-black tabular-nums',
-                lastWon === true
-                  ? 'text-[#00E676]'
-                  : lastWon === false
-                  ? 'text-[#FF4D5E]'
-                  : 'text-white'
-              )}
+              key={`d1_${rollCount}`}
+              initial={rollCount > 0 ? { rotate: -210, y: -24, scale: 0.7 } : false}
+              animate={{ rotate: -8, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 16 }}
             >
-              {lastRoll !== null ? lastRoll.toFixed(2) : '50.00'}
+              <GlossyDie3DSVG face={die1} accent="white" />
+            </motion.div>
+
+            <motion.div
+              key={`d2_${rollCount}`}
+              initial={rollCount > 0 ? { rotate: 240, y: -28, scale: 0.7 } : false}
+              animate={{ rotate: 10, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 15, delay: 0.04 }}
+            >
+              <GlossyDie3DSVG
+                face={die2}
+                accent={lastWon === true ? 'emerald' : lastWon === false ? 'crimson' : 'emerald'}
+              />
             </motion.div>
           </div>
 
-          {/* Colored Probability Track */}
-          <div className="relative pt-7 pb-2">
+          <motion.div
+            key={`num_${rollCount}`}
+            initial={{ scale: 0.85, opacity: 0.4 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className={cn(
+              'font-mono text-4xl sm:text-5xl font-black tabular-nums',
+              lastWon === true
+                ? 'text-[#10B981]'
+                : lastWon === false
+                ? 'text-[#EF4444]'
+                : 'text-white'
+            )}
+          >
+            {lastRoll !== null ? lastRoll.toFixed(2) : '50.00'}
+          </motion.div>
+
+          <div className="relative w-full pt-7 pb-1">
             {lastRoll !== null && (
               <motion.div
-                animate={{ left: `${Math.min(98, Math.max(2, lastRoll))}%` }}
+                animate={{ left: `${Math.min(97, Math.max(3, lastRoll))}%` }}
                 transition={{ type: 'spring', stiffness: 320, damping: 26 }}
                 className={cn(
                   'absolute top-0 -translate-x-1/2 rounded-md px-2 py-0.5 font-mono text-[11px] font-black shadow-lg',
-                  lastWon ? 'bg-[#00E676] text-[#08120C]' : 'bg-[#FF4D5E] text-white'
+                  lastWon ? 'bg-[#10B981] text-[#06130E]' : 'bg-[#EF4444] text-white'
                 )}
               >
                 {lastRoll.toFixed(2)}
               </motion.div>
             )}
 
-            <div className="h-4 w-full rounded-full overflow-hidden flex border border-white/10">
+            <div className="h-4 w-full rounded-full overflow-hidden flex border border-white/15 shadow-inner bg-black/50 p-0.5">
               <div
                 style={{ width: `${target}%` }}
                 className={cn(
-                  'h-full transition-all',
-                  condition === 'under' ? 'bg-[#00E676]' : 'bg-[#FF4D5E]/80'
+                  'h-full rounded-l-full transition-all',
+                  condition === 'under'
+                    ? 'bg-gradient-to-r from-[#059669] to-[#34D399]'
+                    : 'bg-gradient-to-r from-[#991B1B] to-[#EF4444]'
                 )}
               />
               <div
                 style={{ width: `${100 - target}%` }}
                 className={cn(
-                  'h-full transition-all',
-                  condition === 'over' ? 'bg-[#00E676]' : 'bg-[#FF4D5E]/80'
+                  'h-full rounded-r-full transition-all',
+                  condition === 'over'
+                    ? 'bg-gradient-to-r from-[#10B981] to-[#34D399]'
+                    : 'bg-gradient-to-r from-[#EF4444] to-[#991B1B]'
                 )}
               />
             </div>
@@ -202,22 +279,13 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
               onChange={(e) => setTarget(Number(e.target.value))}
               className="w-full -mt-4 relative z-10 opacity-0 h-5 cursor-pointer"
             />
-
-            <div className="flex justify-between text-[10px] font-mono text-[#6E7687] mt-1.5">
-              <span>0</span>
-              <span>25</span>
-              <span>50</span>
-              <span>75</span>
-              <span>100</span>
-            </div>
           </div>
         </div>
 
-        {/* Stats Row */}
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="rounded-xl border border-[#242B37] bg-[#14171D] p-3">
-            <span className="text-[10px] font-bold text-[#7D8597] block">Multiplicador</span>
-            <span className="font-mono text-lg font-black text-[#00E676]">
+          <div className="rounded-xl border border-white/[0.06] bg-[#11141A] p-3">
+            <span className="text-[10px] text-[#6B7280] block">Multiplicador</span>
+            <span className="font-mono text-lg font-bold text-[#10B981]">
               {multiplier.toFixed(2)}x
             </span>
           </div>
@@ -225,20 +293,20 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
           <button
             type="button"
             onClick={() => setCondition((c) => (c === 'over' ? 'under' : 'over'))}
-            className="rounded-xl border border-[#2A3342] bg-[#181C24] hover:border-[#00E676]/50 p-3 text-left transition-colors cursor-pointer"
+            className="rounded-xl border border-white/[0.08] bg-[#151922] hover:border-white/[0.2] p-3 text-left transition-colors cursor-pointer"
           >
-            <span className="text-[10px] font-bold text-[#7D8597] flex items-center justify-between">
+            <span className="text-[10px] text-[#9CA3AF] flex items-center justify-between">
               {condition === 'over' ? 'Mayor que' : 'Menor que'}
-              <ArrowLeftRight className="h-3 w-3 text-[#FFB300]" />
+              <ArrowLeftRight className="h-3 w-3 text-[#D4A853]" />
             </span>
-            <span className="font-mono text-lg font-black text-white">
-              {condition === 'over' ? `> ${target.toFixed(2)}` : `< ${target.toFixed(2)}`}
+            <span className="font-mono text-lg font-bold text-white">
+              {condition === 'over' ? `> ${target}` : `< ${target}`}
             </span>
           </button>
 
-          <div className="rounded-xl border border-[#242B37] bg-[#14171D] p-3">
-            <span className="text-[10px] font-bold text-[#7D8597] block">Probabilidad</span>
-            <span className="font-mono text-lg font-black text-sky-400">
+          <div className="rounded-xl border border-white/[0.06] bg-[#11141A] p-3">
+            <span className="text-[10px] text-[#6B7280] block">Probabilidad</span>
+            <span className="font-mono text-lg font-bold text-sky-400">
               {winChance.toFixed(0)}%
             </span>
           </div>

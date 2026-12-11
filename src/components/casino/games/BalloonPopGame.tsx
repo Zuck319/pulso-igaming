@@ -211,8 +211,12 @@ export const BalloonPopGame: React.FC<InHouseGameProps> = ({
         </div>
       </div>
 
-      {/* Right Interactive Balloon + Mechanical Air Pump Stage */}
-      <div className="lg:col-span-8 rounded-2xl border border-[#252C38] bg-[radial-gradient(circle_at_center,#2B0E1D_0%,#0E1118_74%)] p-5 flex flex-col justify-between items-center min-h-[390px] relative overflow-hidden">
+      {/* Right Interactive Balloon + Mechanical Air Pump Stage with Pop Shake */}
+      <motion.div
+        animate={phase === 'popped' ? { x: [-8, 8, -5, 5, -2, 2, 0] } : { x: 0 }}
+        transition={{ duration: 0.35 }}
+        className="lg:col-span-8 rounded-2xl border border-white/[0.08] bg-[radial-gradient(circle_at_center,#2B0E1D_0%,#0E1118_74%)] p-5 flex flex-col justify-between items-center min-h-[390px] relative overflow-hidden"
+      >
         {/* History Strip */}
         <div className="w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {history.map((h, i) => (
@@ -341,7 +345,7 @@ export const BalloonPopGame: React.FC<InHouseGameProps> = ({
             </span>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

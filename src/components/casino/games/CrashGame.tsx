@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Flame, Rocket, TrendingUp } from 'lucide-react';
 import { generateCrashPoint } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
@@ -226,8 +227,12 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
         )}
       </div>
 
-      {/* Right Space Rocket Graph */}
-      <div className="lg:col-span-8 rounded-2xl border border-[#252C38] bg-[radial-gradient(ellipse_at_bottom_left,#0E2433_0%,#090C12_70%)] p-4 flex flex-col justify-between min-h-[370px]">
+      {/* Right Space Rocket Graph with Crash Shake */}
+      <motion.div
+        animate={phase === 'crashed' ? { x: [-7, 7, -5, 5, -2, 2, 0] } : { x: 0 }}
+        transition={{ duration: 0.35 }}
+        className="lg:col-span-8 rounded-2xl border border-white/[0.08] bg-[radial-gradient(ellipse_at_bottom_left,#0E2433_0%,#090C12_70%)] p-4 flex flex-col justify-between min-h-[370px]"
+      >
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2">
           <span className="text-[10px] font-bold uppercase text-[#6E7687] shrink-0 mr-1">
             Historial:
@@ -346,7 +351,7 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

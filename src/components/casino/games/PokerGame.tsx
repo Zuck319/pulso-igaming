@@ -38,7 +38,14 @@ interface HandEvaluation {
   bestCardIds: string[];
 }
 
-const CHIPS = [1, 5, 10, 25, 50, 100];
+const CHIPS = [
+  { val: 1, bg: 'bg-slate-200 text-slate-900 border-slate-400' },
+  { val: 5, bg: 'bg-rose-600 text-white border-rose-300' },
+  { val: 10, bg: 'bg-sky-600 text-white border-sky-300' },
+  { val: 25, bg: 'bg-emerald-600 text-white border-emerald-300' },
+  { val: 50, bg: 'bg-purple-600 text-white border-purple-300' },
+  { val: 100, bg: 'bg-amber-500 text-slate-950 border-amber-200' },
+];
 
 const HAND_GUIDE = [
   { rank: '1. Escalera Real', ex: 'A♠ K♠ Q♠ J♠ 10♠', desc: 'Del 10 al As del mismo palo' },
@@ -734,24 +741,23 @@ export const PokerGame: React.FC<InHouseGameProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#252C38] bg-[#14171D] p-3.5">
         {!isPlaying ? (
           <>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] font-bold text-[#8C95A6] mr-1">Ciega / Ante:</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[11px] font-bold text-[#8C95A6] mr-1">Ciega:</span>
               {CHIPS.map((c) => (
                 <button
-                  key={c}
+                  key={c.val}
                   type="button"
                   onClick={() => {
                     casinoSounds.chip();
-                    setAnteBet(c);
+                    setAnteBet(c.val);
                   }}
                   className={cn(
-                    'rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer',
-                    anteBet === c
-                      ? 'border-[#00E676] bg-[#00E676]/15 text-[#00E676]'
-                      : 'border-[#262C38] bg-[#181B20] text-[#CBD3E1]'
+                    'flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed font-mono text-[11px] font-black shadow-lg transition-all cursor-pointer',
+                    c.bg,
+                    anteBet === c.val ? 'ring-2 ring-white scale-110' : 'opacity-80 hover:opacity-100'
                   )}
                 >
-                  ${c}
+                  ${c.val}
                 </button>
               ))}
             </div>

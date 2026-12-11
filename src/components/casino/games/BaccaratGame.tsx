@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Crown, Sparkles } from 'lucide-react';
 import { secureInt } from '../../../services/slotsService';
+import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
 import type { InHouseGameProps } from './types';
 
@@ -19,7 +20,14 @@ interface BacCard {
 
 type BacSide = 'player' | 'banker' | 'tie';
 
-const CHIPS = [1, 5, 10, 25, 50, 100];
+const CHIPS = [
+  { val: 1, bg: 'bg-slate-200 text-slate-900 border-slate-400' },
+  { val: 5, bg: 'bg-rose-600 text-white border-rose-300' },
+  { val: 10, bg: 'bg-sky-600 text-white border-sky-300' },
+  { val: 25, bg: 'bg-emerald-600 text-white border-emerald-300' },
+  { val: 50, bg: 'bg-purple-600 text-white border-purple-300' },
+  { val: 100, bg: 'bg-amber-500 text-slate-950 border-amber-200' },
+];
 
 function buildShoe(): BacCard[] {
   const shoe: BacCard[] = [];
@@ -98,6 +106,7 @@ export const BaccaratGame: React.FC<InHouseGameProps> = ({
     }
     if (!onDebit(bet, `Apuesta Baccarat VIP (${selectedSide.toUpperCase()})`)) return;
 
+    casinoSounds.card();
     setDealing(true);
     setWinner(null);
     setPayout(0);
@@ -153,6 +162,8 @@ export const BaccaratGame: React.FC<InHouseGameProps> = ({
 
       setPayout(winAmt);
       if (winAmt > 0) {
+        if (roundWinner === 'tie' && selectedSide === 'tie') casinoSounds.bigWin();
+        else casinoSounds.win();
         onCredit(
           winAmt,
           roundWinner === 'tie' && selectedSide !== 'tie'
@@ -166,8 +177,8 @@ export const BaccaratGame: React.FC<InHouseGameProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Luxury Baccarat Table */}
-      <div className="rounded-2xl border border-[#FFB300]/35 bg-[radial-gradient(ellipse_at_top,#4C1020_0%,#250912_58%,#10070B_100%)] p-5 sm:p-6 space-y-5">
+      {/* Luxury Mahogany-Rail Macau Baccarat Table */}
+      <div className="rounded-3xl border-[6px] border-[#4A2210] bg-[radial-gradient(ellipse_at_top,#5B1226_0%,#2A0914_58%,#12060A_100%)] p-5 sm:p-6 space-y-5 shadow-[inset_0_0_50px_rgba(0,0,0,0.7)]">
         {/* Bead Road History */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FFB300]">
@@ -298,22 +309,24 @@ export const BaccaratGame: React.FC<InHouseGameProps> = ({
 
       {/* Bottom Chips & Deal */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#252C38] bg-[#14171D] p-3.5">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-bold text-[#8C95A6] mr-1">Apuesta:</span>
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[11px] font-bold text-[#8C95A6] mr-1">Ficha:</span>
           {CHIPS.map((c) => (
             <button
-              key={c}
+              key={c.val}
               type="button"
               disabled={dealing}
-              onClick={() => setBet(c)}
+              onClick={() => {
+                casinoSounds.chip();
+                setBet(c.val);
+              }}
               className={cn(
-                'rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer disabled:opacity-40',
-                bet === c
-                  ? 'border-[#00E676] bg-[#00E676]/15 text-[#00E676]'
-                  : 'border-[#262C38] bg-[#181B20] text-[#CBD3E1]'
+                'flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed font-mono text-[11px] font-black shadow-lg transition-all cursor-pointer disabled:opacity-40',
+                c.bg,
+                bet === c.val ? 'ring-2 ring-white scale-110' : 'opacity-80 hover:opacity-100'
               )}
             >
-              ${c}
+              ${c.val}
             </button>
           ))}
         </div>

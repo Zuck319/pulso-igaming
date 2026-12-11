@@ -20,7 +20,14 @@ type Phase = 'betting' | 'playing' | 'dealer' | 'finished';
 
 const SUITS: Suit[] = ['♠', '♥', '♦', '♣'];
 const RANKS: Rank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-const CHIPS = [1, 5, 10, 25, 50, 100];
+const CHIPS = [
+  { val: 1, bg: 'bg-slate-200 text-slate-900 border-slate-400' },
+  { val: 5, bg: 'bg-rose-600 text-white border-rose-300' },
+  { val: 10, bg: 'bg-sky-600 text-white border-sky-300' },
+  { val: 25, bg: 'bg-emerald-600 text-white border-emerald-300' },
+  { val: 50, bg: 'bg-purple-600 text-white border-purple-300' },
+  { val: 100, bg: 'bg-amber-500 text-slate-950 border-amber-200' },
+];
 
 function buildSixDeckShoe(): PlayingCard[] {
   const shoe: PlayingCard[] = [];
@@ -316,21 +323,23 @@ export const BlackjackGame: React.FC<InHouseGameProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-2">
             {CHIPS.map((c) => (
               <button
-                key={c}
+                key={c.val}
                 type="button"
                 disabled={phase === 'playing' || phase === 'dealer'}
-                onClick={() => setBet(c)}
+                onClick={() => {
+                  casinoSounds.chip();
+                  setBet(c.val);
+                }}
                 className={cn(
-                  'rounded-lg border py-1.5 font-mono text-xs font-bold transition-colors cursor-pointer disabled:opacity-40',
-                  bet === c
-                    ? 'border-[#00E676] bg-[#00E676]/15 text-[#00E676]'
-                    : 'border-[#262C38] bg-[#181B20] text-[#CBD3E1] hover:text-white'
+                  'mx-auto flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed font-mono text-xs font-black shadow-lg transition-all cursor-pointer disabled:opacity-40',
+                  c.bg,
+                  bet === c.val ? 'ring-2 ring-white scale-110' : 'opacity-80 hover:opacity-100'
                 )}
               >
-                ${c}
+                ${c.val}
               </button>
             ))}
           </div>
@@ -384,9 +393,17 @@ export const BlackjackGame: React.FC<InHouseGameProps> = ({
         </div>
       </div>
 
-      {/* Right Blackjack Felt Table */}
-      <div className="lg:col-span-8 relative rounded-2xl border border-[#14532D] bg-[radial-gradient(ellipse_at_top,#0F5132_0%,#062C1B_58%,#041C11_100%)] p-5 sm:p-6 min-h-[380px] flex flex-col justify-between overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-10 top-1/2 -translate-y-1/2 border-y border-white/10 py-1.5 text-center text-[10px] font-black tracking-[0.28em] text-white/20 uppercase">
+      {/* Right Luxury Vegas Mahogany-Rail Blackjack Felt Table */}
+      <div className="lg:col-span-8 relative rounded-3xl border-[6px] border-[#4A2210] bg-[radial-gradient(ellipse_at_top,#115E3B_0%,#083823_58%,#041F13_100%)] p-5 sm:p-6 min-h-[390px] flex flex-col justify-between overflow-hidden shadow-[inset_0_0_50px_rgba(0,0,0,0.65)]">
+        {/* Decorative Gold Table Arc & Card Shoe */}
+        <svg viewBox="0 0 600 220" className="pointer-events-none absolute inset-x-0 top-10 w-full opacity-25">
+          <path d="M 40 40 Q 300 210 560 40" fill="none" stroke="#FDE68A" strokeWidth="2" />
+          <path d="M 70 30 Q 300 185 530 30" fill="none" stroke="#FDE68A" strokeWidth="1" strokeDasharray="6 6" />
+        </svg>
+        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-white/15 bg-black/50 px-2.5 py-1 text-[9px] font-mono font-bold text-[#D4A853] tracking-wider">
+          ZAPATO 6 BARAJAS
+        </div>
+        <div className="pointer-events-none absolute inset-x-10 top-1/2 -translate-y-1/2 py-1.5 text-center text-[10px] font-black tracking-[0.28em] text-[#FDE68A]/25 uppercase">
           BLACKJACK PAGA 3 A 2 · CRUPIER SE PLANTA EN 17
         </div>
 

@@ -360,12 +360,17 @@ export const PlinkoGame: React.FC<InHouseGameProps> = ({
           <defs>
             <radialGradient id="plinkoOrb" cx="35%" cy="30%" r="70%">
               <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="45%" stopColor="#00E676" />
-              <stop offset="100%" stopColor="#059669" />
+              <stop offset="45%" stopColor="#10B981" />
+              <stop offset="100%" stopColor="#047857" />
+            </radialGradient>
+            <radialGradient id="pegChrome" cx="32%" cy="28%" r="70%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="55%" stopColor="#CBD5E1" />
+              <stop offset="100%" stopColor="#475569" />
             </radialGradient>
           </defs>
 
-          {/* Pegs with Ripple Glow on Hit */}
+          {/* 3D Metallic Chrome Pegs with Ripple Glow on Hit */}
           {geometry.pegs.map((peg) => {
             const flashAge = nowTs - (flashingPegs[peg.key] || 0);
             const isFlashing = flashAge < 260;
@@ -375,15 +380,21 @@ export const PlinkoGame: React.FC<InHouseGameProps> = ({
                   <circle
                     cx={peg.x}
                     cy={peg.y}
-                    r={rows === 16 ? 9 : 11}
-                    fill="rgba(0,230,118,0.35)"
+                    r={rows === 16 ? 10 : 12}
+                    fill="rgba(16,185,129,0.38)"
                   />
                 )}
                 <circle
                   cx={peg.x}
-                  cy={peg.y}
+                  cy={peg.y + 1.2}
                   r={rows === 16 ? 3.2 : 4.2}
-                  fill={isFlashing ? '#00E676' : '#E2E8F0'}
+                  fill="rgba(0,0,0,0.5)"
+                />
+                <circle
+                  cx={peg.x}
+                  cy={peg.y}
+                  r={rows === 16 ? 3.4 : 4.5}
+                  fill={isFlashing ? '#34D399' : 'url(#pegChrome)'}
                 />
               </g>
             );
