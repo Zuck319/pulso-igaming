@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Coins, Plus, RotateCcw, ShieldCheck, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -31,12 +31,61 @@ export const SlotTheaterModal: React.FC = () => {
 
   const [demoBalance, setDemoBalance] = useState<number>(1000);
   const [muted, setMuted] = useState<boolean>(() => casinoSounds.isMuted());
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [fitScale, setFitScale] = useState<number>(1);
+  const [scaledHeight, setScaledHeight] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     if (activeCasinoGame) {
       setDemoBalance(1000);
+      setFitScale(1);
+      setScaledHeight(undefined);
     }
   }, [activeCasinoGame?.id]);
+
+  useLayoutEffect(() => {
+    if (!activeCasinoGame) return;
+    const stageEl = stageRef.current;
+    const contentEl = contentRef.current;
+    if (!stageEl || !contentEl) return;
+
+    const recalc = () => {
+      // On narrow mobile screens, let users scroll vertically at 100% readable scale
+      if (window.innerWidth < 768) {
+        setFitScale(1);
+        setScaledHeight(undefined);
+        return;
+      }
+      const availH = stageEl.clientHeight - 28;
+      const availW = stageEl.clientWidth - 28;
+      const naturalH = contentEl.scrollHeight;
+      const naturalW = contentEl.scrollWidth;
+      if (availH <= 0 || naturalH <= 0) return;
+
+      const scaleH = availH / naturalH;
+      const scaleW = availW > 0 && naturalW > 0 ? availW / naturalW : 1;
+      const nextScale = Math.min(1, Math.max(0.68, Math.min(scaleH, scaleW)));
+
+      if (nextScale < 0.995) {
+        setFitScale(Number(nextScale.toFixed(3)));
+        setScaledHeight(Math.ceil(naturalH * nextScale));
+      } else {
+        setFitScale(1);
+        setScaledHeight(undefined);
+      }
+    };
+
+    recalc();
+    const ro = new ResizeObserver(recalc);
+    ro.observe(stageEl);
+    ro.observe(contentEl);
+    window.addEventListener('resize', recalc);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', recalc);
+    };
+  }, [activeCasinoGame?.id, activeCasinoMode, balance]);
 
   const toggleMute = () => {
     const next = !muted;
@@ -156,12 +205,12 @@ export const SlotTheaterModal: React.FC = () => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 10 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-full max-w-[1120px] max-h-[96dvh] flex flex-col rounded-2xl border border-white/[0.08] bg-[#0B0D12] shadow-2xl overflow-hidden"
+          className="relative z-10 w-full max-w-[1160px] h-[94dvh] max-h-[96dvh] flex flex-col rounded-2xl border border-white/[0.08] bg-[#0B0D12] shadow-2xl overflow-hidden"
         >
           {/* Compact Responsive Theater Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#11141A] px-3.5 sm:px-5 py-2.5">
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#11141A] px-3.5 sm:px-5 py-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00E676]/15 border border-[#00E676]/30 text-lg">
+              <div className="flex h-9 min-w-[40px] px-2 shrink-0 items-center justify-center rounded-xl bg-[#00E676]/15 border border-[#00E676]/30 font-mono text-[10px] font-black tracking-tight text-[#00E676]">
                 {activeCasinoGame.symbols[0]}
               </div>
               <div className="min-w-0">
@@ -253,29 +302,45 @@ export const SlotTheaterModal: React.FC = () => {
           </div>
 
           {/* Auto-Fitted Responsive Game Viewport with Themed Backdrop */}
-          <div className="relative flex-1 overflow-y-auto p-3 sm:p-5 no-scrollbar flex flex-col justify-center">
+          <div
+            ref={stageRef}
+            className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 sm:p-4 no-scrollbar flex flex-col"
+          >
             <GameStageBackdrop engineType={activeCasinoGame.engineType} />
 
-            <div className="relative z-10 w-full">
-              {isReal && balance <= 0 && (
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FFB300]/35 bg-[#FFB300]/10 px-4 py-2.5 text-xs text-[#FFE082] backdrop-blur-md">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-[#FFB300] shrink-0" />
-                    <span>
-                      Tu saldo real está en <strong>$0.00 MXN</strong>. Deposita desde $1.00 MXN con Mercado Pago/SPEI o cambia arriba a <strong>Práctica Gratis</strong> para probar el juego.
-                    </span>
+            <div
+              className="relative z-10 w-full my-auto flex justify-center"
+              style={scaledHeight ? { height: `${scaledHeight}px` } : undefined}
+            >
+              <div
+                ref={contentRef}
+                className="w-full origin-top transition-transform duration-150"
+                style={
+                  fitScale < 1
+                    ? { transform: `scale(${fitScale})`, willChange: 'transform' }
+                    : undefined
+                }
+              >
+                {isReal && balance <= 0 && (
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FFB300]/35 bg-[#FFB300]/10 px-4 py-2 text-xs text-[#FFE082] backdrop-blur-md">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-[#FFB300] shrink-0" />
+                      <span>
+                        Tu saldo real está en <strong>$0.00 MXN</strong>. Deposita desde $1.00 MXN con Mercado Pago/SPEI o cambia arriba a <strong>Práctica Gratis</strong> para probar el juego.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openWalletModal('deposit')}
+                      className="rounded-lg bg-[#00E676] px-3 py-1 text-[11px] font-black text-[#08120C] cursor-pointer"
+                    >
+                      Depositar Ahora
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openWalletModal('deposit')}
-                    className="rounded-lg bg-[#00E676] px-3 py-1 text-[11px] font-black text-[#08120C] cursor-pointer"
-                  >
-                    Depositar Ahora
-                  </button>
-                </div>
-              )}
+                )}
 
-              {renderGameEngine()}
+                {renderGameEngine()}
+              </div>
             </div>
           </div>
         </motion.div>

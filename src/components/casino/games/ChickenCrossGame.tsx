@@ -605,7 +605,7 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
         </div>
 
         <div className="overflow-x-auto no-scrollbar pb-1">
-          <div className="relative min-w-[680px] h-[310px] rounded-xl overflow-hidden border border-white/[0.08] shadow-2xl">
+          <div className="relative w-full min-w-[540px] h-[300px] rounded-xl overflow-hidden border border-white/[0.08] shadow-2xl">
             {/* 11-Column Road Grid */}
             <div className="grid grid-cols-11 h-full">
               {/* Green Sidewalk Start */}
