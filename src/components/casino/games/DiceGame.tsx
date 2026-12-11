@@ -4,6 +4,7 @@ import { ArrowLeftRight, Dices } from 'lucide-react';
 import { secureRandom } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 const CHIPS = [1, 5, 10, 25, 50, 100];
@@ -172,7 +173,14 @@ export const DiceGame: React.FC<InHouseGameProps> = ({
         </button>
       </div>
 
-      <div className="lg:col-span-8 rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top,#122238_0%,#0B0D13_75%)] p-5 sm:p-6 flex flex-col justify-between gap-5 min-h-[350px]">
+      <div className="lg:col-span-8 relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top,#122238_0%,#0B0D13_75%)] p-5 sm:p-6 flex flex-col justify-between gap-5 min-h-[350px]">
+        <CasinoWinOverlay
+          visible={lastWon === true && rollCount > 0}
+          amount={Number((bet * multiplier).toFixed(2))}
+          title="TIRO GANADOR"
+          subtitle={`Resultado ${lastRoll?.toFixed(2) ?? ''}`}
+          tier={multiplier >= 5 ? 'big' : 'win'}
+        />
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {history.length === 0 ? (
             <span className="text-xs text-[#6B7280]">

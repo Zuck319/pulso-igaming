@@ -4,6 +4,7 @@ import { Sparkles } from 'lucide-react';
 import { calculateMinesMultiplier, secureInt } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 type MinesPhase = 'idle' | 'playing' | 'busted' | 'cashed_out';
@@ -62,9 +63,7 @@ const GlossyBombSVG: React.FC<{ exploded?: boolean }> = ({ exploded }) => (
     <circle cx="32" cy="38" r="19" fill="url(#bombBody)" stroke={exploded ? '#EF4444' : '#334155'} strokeWidth="2" />
     <ellipse cx="25" cy="31" rx="4.5" ry="7" fill="rgba(255,255,255,0.22)" transform="rotate(-25 25 31)" />
     {exploded && (
-      <text x="32" y="44" textAnchor="middle" fill="#EF4444" fontSize="14" fontWeight="900">
-        ✕
-      </text>
+      <path d="M25 31 L39 45 M39 31 L25 45" stroke="#EF4444" strokeWidth="3.5" strokeLinecap="round" />
     )}
   </svg>
 );
@@ -295,15 +294,22 @@ export const MinesGame: React.FC<InHouseGameProps> = ({
         key={shakeKey}
         animate={shakeKey > 0 ? { x: [-8, 8, -5, 5, -2, 2, 0] } : undefined}
         transition={{ duration: 0.35 }}
-        className="lg:col-span-8 rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top,#161B29_0%,#0B0D13_75%)] p-4 sm:p-6 flex flex-col items-center justify-center gap-4"
+        className="lg:col-span-8 relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_top,#161B29_0%,#0B0D13_75%)] p-4 sm:p-6 flex flex-col items-center justify-center gap-4"
       >
+        <CasinoWinOverlay
+          visible={phase === 'cashed_out' && winAmount > 0}
+          amount={winAmount}
+          title="DIAMANTES ASEGURADOS"
+          subtitle={`Multiplicador ${currentMultiplier.toFixed(2)}x`}
+          tier={currentMultiplier >= 5 ? 'big' : 'win'}
+        />
         {phase === 'cashed_out' && (
           <motion.div
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="rounded-xl border border-[#10B981]/50 bg-[#10B981]/15 px-4 py-2 text-xs sm:text-sm font-bold text-[#10B981]"
           >
-            💎 ¡Retirado en {currentMultiplier.toFixed(2)}x! Ganaste {formatCurrency(winAmount)}
+            Retirado en {currentMultiplier.toFixed(2)}x · Ganaste {formatCurrency(winAmount)}
           </motion.div>
         )}
         {phase === 'busted' && (
@@ -312,7 +318,7 @@ export const MinesGame: React.FC<InHouseGameProps> = ({
             animate={{ scale: 1, opacity: 1 }}
             className="rounded-xl border border-[#EF4444]/50 bg-[#EF4444]/15 px-4 py-2 text-xs sm:text-sm font-bold text-[#FCA5A5]"
           >
-            💥 ¡BOOM! Detonaste una mina · Intenta otra partida
+            Detonaste una mina · Intenta otra partida
           </motion.div>
         )}
 

@@ -4,6 +4,7 @@ import { ArrowRight, Flame, ShieldCheck } from 'lucide-react';
 import { secureInt, secureRandom } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 type Difficulty = 'easy' | 'medium' | 'hard' | 'daredevil';
@@ -43,13 +44,13 @@ interface DeathCause {
 }
 
 const DEATH_CAUSES: DeathCause[] = [
-  { id: 'car', headline: (lane) => `🚗 ¡Lo atropelló un deportivo en el carril #${lane}!` },
-  { id: 'trashcan', headline: (lane) => `🗑️ ¡Le cayó un bote de basura del cielo en el carril #${lane}!` },
-  { id: 'rostizado', headline: (lane) => `🔥 ¡Llegó el de la rosticería y lo hizo pollo rostizado en el carril #${lane}!` },
-  { id: 'bucket', headline: (lane) => `🪣 ¡Lo metieron a una cubeta de pollo frito (PFC) en el carril #${lane}!` },
-  { id: 'meteor', headline: (lane) => `☄️ ¡Le cayó un meteorito espacial en el carril #${lane}!` },
-  { id: 'ufo', headline: (lane) => `🛸 ¡Un OVNI abdujo al pollo en el carril #${lane}!` },
-  { id: 'piano', headline: (lane) => `🎹 ¡Le cayó un piano de cola de caricatura en el carril #${lane}!` },
+  { id: 'car', headline: (lane) => `Lo atropelló un deportivo en el carril #${lane}` },
+  { id: 'trashcan', headline: (lane) => `Le cayó un bote de basura del cielo en el carril #${lane}` },
+  { id: 'rostizado', headline: (lane) => `Llegó el de la rosticería y lo hizo pollo rostizado en el carril #${lane}` },
+  { id: 'bucket', headline: (lane) => `Lo metieron a una cubeta de pollo frito (PFC) en el carril #${lane}` },
+  { id: 'meteor', headline: (lane) => `Le cayó un meteorito espacial en el carril #${lane}` },
+  { id: 'ufo', headline: (lane) => `Un OVNI abdujo al pollo en el carril #${lane}` },
+  { id: 'piano', headline: (lane) => `Le cayó un piano de cola en el carril #${lane}` },
 ];
 
 const FEATHERS = Array.from({ length: 12 }, (_, i) => {
@@ -345,8 +346,8 @@ const CinematicDeathScene: React.FC<{ cause: DeathCauseId }> = ({ cause }) => {
             {[16, 22, 30, 36, 44].map((x) => (
               <rect key={x} x={x} y="36" width="3.5" height="5" fill="#0F172A" />
             ))}
-            <text x="12" y="12" fill="#FDE047" fontSize="13">♪</text>
-            <text x="48" y="13" fill="#38BDF8" fontSize="13">♫</text>
+            <circle cx="14" cy="10" r="2.2" fill="#FDE047" />
+            <circle cx="50" cy="11" r="2.2" fill="#38BDF8" />
           </svg>
         </motion.div>
       )}
@@ -357,9 +358,15 @@ const CinematicDeathScene: React.FC<{ cause: DeathCauseId }> = ({ cause }) => {
           animate={{ scale: 1.1, opacity: 1 }}
           className="relative z-10 flex flex-col items-center"
         >
-          <div className="h-12 w-12 rounded-full bg-[#EF4444]/30 border-2 border-[#EF4444] flex items-center justify-center text-xl font-black text-white shadow-[0_0_20px_rgba(239,68,68,0.6)]">
-            💥
-          </div>
+          <svg viewBox="0 0 64 64" className="w-12 h-12 drop-shadow-[0_0_16px_rgba(239,68,68,0.8)]">
+            <polygon
+              points="32,4 40,22 60,18 46,34 58,52 38,44 32,60 26,44 6,52 18,34 4,18 24,22"
+              fill="#EF4444"
+              stroke="#FEF08A"
+              strokeWidth="2.2"
+            />
+            <circle cx="32" cy="32" r="8" fill="#FEF08A" />
+          </svg>
         </motion.div>
       )}
     </div>
@@ -570,8 +577,15 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
         key={shakeKey}
         animate={shakeKey > 0 ? { x: [-8, 8, -5, 5, -2, 2, 0] } : undefined}
         transition={{ duration: 0.35 }}
-        className="lg:col-span-8 rounded-2xl border border-white/[0.07] bg-[#0B0E14] p-4 flex flex-col justify-between gap-3 overflow-hidden"
+        className="lg:col-span-8 relative rounded-2xl border border-white/[0.07] bg-[#0B0E14] p-4 flex flex-col justify-between gap-3 overflow-hidden"
       >
+        <CasinoWinOverlay
+          visible={phase === 'cashed' && lastWin > 0}
+          amount={lastWin}
+          title="CRUCE EXITOSO"
+          subtitle={`Multiplicador ${currentMult.toFixed(2)}x`}
+          tier={currentMult >= 5 ? 'big' : 'win'}
+        />
         <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
             <ShieldCheck className="h-4 w-4 text-[#10B981]" />
@@ -579,7 +593,7 @@ export const ChickenCrossGame: React.FC<InHouseGameProps> = ({
           </span>
           {phase === 'cashed' && (
             <span className="rounded-lg bg-[#10B981]/15 border border-[#10B981]/40 px-3 py-1 text-xs font-bold text-[#10B981]">
-              🐔 ¡Pollo a salvo! Ganaste {formatCurrency(lastWin)} ({currentMult.toFixed(2)}x)
+              Pollo a salvo · Ganaste {formatCurrency(lastWin)} ({currentMult.toFixed(2)}x)
             </span>
           )}
           {phase === 'splat' && hitLane !== null && (

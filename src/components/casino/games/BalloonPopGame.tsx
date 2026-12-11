@@ -4,6 +4,7 @@ import { Flame, Sparkles, Wind } from 'lucide-react';
 import { secureRandom } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 type BalloonPhase = 'idle' | 'pumping' | 'popped' | 'cashed';
@@ -217,6 +218,13 @@ export const BalloonPopGame: React.FC<InHouseGameProps> = ({
         transition={{ duration: 0.35 }}
         className="lg:col-span-8 rounded-2xl border border-white/[0.08] bg-[radial-gradient(circle_at_center,#2B0E1D_0%,#0E1118_74%)] p-5 flex flex-col justify-between items-center min-h-[390px] relative overflow-hidden"
       >
+        <CasinoWinOverlay
+          visible={phase === 'cashed' && winAmount > 0}
+          amount={winAmount}
+          title="COBRO A TIEMPO"
+          subtitle={`Multiplicador ${currentMult.toFixed(2)}x`}
+          tier={currentMult >= 5 ? 'big' : 'win'}
+        />
         {/* History Strip */}
         <div className="w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {history.map((h, i) => (
@@ -227,7 +235,7 @@ export const BalloonPopGame: React.FC<InHouseGameProps> = ({
                 h.won ? 'bg-[#00E676]/20 text-[#00E676]' : 'bg-[#FF4D5E]/20 text-[#FF8A95]'
               )}
             >
-              {h.won ? `${h.mult.toFixed(2)}x` : '💥 PUM'}
+              {h.won ? `${h.mult.toFixed(2)}x` : 'PUM'}
             </span>
           ))}
         </div>
@@ -252,9 +260,18 @@ export const BalloonPopGame: React.FC<InHouseGameProps> = ({
                 animate={{ scale: 1, opacity: 1 }}
                 className="text-center space-y-2 z-10"
               >
-                <div className="text-6xl select-none">💥</div>
+                <svg viewBox="0 0 96 96" className="mx-auto w-20 h-20 drop-shadow-[0_0_24px_rgba(244,63,94,0.7)]">
+                  <polygon
+                    points="48,6 58,32 86,26 66,48 86,70 58,64 48,90 38,64 10,70 30,48 10,26 38,32"
+                    fill="#F43F5E"
+                    stroke="#FDE047"
+                    strokeWidth="3"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="48" cy="48" r="14" fill="#FEF08A" />
+                </svg>
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FF4D5E]/25 border border-[#FF4D5E] px-4 py-1.5 text-xs sm:text-sm font-black text-[#FF8A95]">
-                  <Flame className="h-4 w-4" /> ¡TRONÓ EL GLOBO!
+                  <Flame className="h-4 w-4" /> TRONÓ EL GLOBO
                 </div>
               </motion.div>
             </div>
@@ -330,7 +347,7 @@ export const BalloonPopGame: React.FC<InHouseGameProps> = ({
         <div className="min-h-[36px] flex items-center justify-center">
           {phase === 'cashed' && (
             <span className="rounded-xl border border-[#00E676] bg-[#00E676]/20 px-4 py-1.5 text-xs sm:text-sm font-black text-[#00E676]">
-              🎈 ¡Cobrado a tiempo! Ganaste {formatCurrency(winAmount)} ({currentMult.toFixed(2)}x)
+              Cobrado a tiempo · Ganaste {formatCurrency(winAmount)} ({currentMult.toFixed(2)}x)
             </span>
           )}
           {phase === 'pumping' && (

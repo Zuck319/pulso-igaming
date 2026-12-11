@@ -269,3 +269,106 @@
 .group:hover .anim-dice-2 {
   animation: dice-tumble-2 0.85s ease-in-out 0.1s infinite;
 }
+
+/* =========================================================
+   Real Casino Gameplay Animations (60fps GPU-accelerated)
+   ========================================================= */
+@keyframes casino-card-deal {
+  0% {
+    opacity: 0;
+    transform: translate3d(38px, -46px, 0) scale(0.72) rotate(12deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(-2px, 3px, 0) scale(1.03) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes casino-coin-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -30px, 0) rotateY(0deg) rotateZ(0deg) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--coin-drift, 20px), 260px, 0) rotateY(720deg) rotateZ(220deg) scale(0.95);
+  }
+}
+
+@keyframes casino-win-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(18px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes casino-ray-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes casino-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-7px, 4px, 0); }
+  30% { transform: translate3d(7px, -4px, 0); }
+  45% { transform: translate3d(-6px, -3px, 0); }
+  60% { transform: translate3d(6px, 3px, 0); }
+  75% { transform: translate3d(-3px, 2px, 0); }
+}
+
+@keyframes casino-laser-pulse {
+  0%, 100% { opacity: 0.75; filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.85)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 14px rgba(251, 191, 36, 1)); }
+}
+
+@keyframes casino-marquee-blink {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes casino-shimmer {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+.animate-casino-deal {
+  animation: casino-card-deal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-casino-win-pop {
+  animation: casino-win-pop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-casino-shake {
+  animation: casino-shake 0.42s ease-in-out;
+}
+
+.casino-felt-surface {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.08) 0%, transparent 62%),
+    radial-gradient(circle at 50% 50%, #104f3a 0%, #093527 65%, #051e16 100%);
+}
+
+.casino-felt-crimson {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.09) 0%, transparent 60%),
+    radial-gradient(circle at 50% 50%, #5c1222 0%, #3a0b15 65%, #20060b 100%);
+}

@@ -133,7 +133,7 @@ export const Sidebar: React.FC = () => {
                       <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[2.5px] rounded-r bg-[#D4A853] shadow-[0_0_8px_#D4A853]" />
                     )}
                     <div className={cn('flex items-center gap-2.5 min-w-0', sidebarCollapsed && 'mx-auto')}>
-                      <span className="text-sm leading-none shrink-0">{game.symbols[0] ?? '🎲'}</span>
+                      <span className="inline-flex h-5 min-w-[26px] items-center justify-center rounded bg-white/[0.06] px-1 font-mono text-[9px] font-bold text-[#D4A853] shrink-0">{game.symbols[0] ?? 'VIP'}</span>
                       {!sidebarCollapsed && <span className="truncate">{game.title}</span>}
                     </div>
                     {!sidebarCollapsed && game.isHot && (

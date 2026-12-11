@@ -4,6 +4,8 @@ import { Crown, HelpCircle, ShieldCheck, Sparkles, Trophy, X } from 'lucide-reac
 import { secureInt, secureRandom } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoCard3D } from './CasinoCard3D';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 type Suit = '♠' | '♥' | '♦' | '♣';
@@ -48,16 +50,16 @@ const CHIPS = [
 ];
 
 const HAND_GUIDE = [
-  { rank: '1. Escalera Real', ex: 'A♠ K♠ Q♠ J♠ 10♠', desc: 'Del 10 al As del mismo palo' },
-  { rank: '2. Escalera de Color', ex: '9♥ 8♥ 7♥ 6♥ 5♥', desc: '5 seguidas del mismo palo' },
-  { rank: '3. Póker', ex: 'K♠ K♥ K♦ K♣ 4♠', desc: '4 cartas iguales' },
-  { rank: '4. Full House', ex: 'Q♠ Q♥ Q♦ 7♣ 7♠', desc: 'Un Trío + un Par' },
-  { rank: '5. Color (Flush)', ex: 'A♦ J♦ 8♦ 5♦ 2♦', desc: '5 cartas del mismo palo' },
-  { rank: '6. Escalera', ex: '10♠ 9♦ 8♣ 7♥ 6♠', desc: '5 cartas seguidas' },
-  { rank: '7. Trío', ex: '8♠ 8♥ 8♦ K♣ 3♠', desc: '3 cartas iguales' },
-  { rank: '8. Doble Par', ex: 'J♠ J♦ 5♥ 5♣ A♠', desc: '2 pares distintos' },
-  { rank: '9. Par', ex: 'A♠ A♥ 9♦ 6♣ 2♠', desc: '2 cartas iguales' },
-  { rank: '10. Carta Alta', ex: 'A♠ Q♦ 9♣ 6♥ 3♠', desc: 'Gana la carta más alta' },
+  { rank: '1. Escalera Real', ex: 'A-K-Q-J-10 mismo palo', desc: 'Del 10 al As del mismo palo' },
+  { rank: '2. Escalera de Color', ex: '9-8-7-6-5 mismo palo', desc: '5 seguidas del mismo palo' },
+  { rank: '3. Póker', ex: 'K-K-K-K + 4', desc: '4 cartas iguales' },
+  { rank: '4. Full House', ex: 'Q-Q-Q + 7-7', desc: 'Un Trío + un Par' },
+  { rank: '5. Color (Flush)', ex: '5 del mismo palo', desc: '5 cartas del mismo palo' },
+  { rank: '6. Escalera', ex: '10-9-8-7-6', desc: '5 cartas seguidas' },
+  { rank: '7. Trío', ex: '8-8-8 + K-3', desc: '3 cartas iguales' },
+  { rank: '8. Doble Par', ex: 'J-J + 5-5', desc: '2 pares distintos' },
+  { rank: '9. Par', ex: 'A-A + 9-6-2', desc: '2 cartas iguales' },
+  { rank: '10. Carta Alta', ex: 'A-Q-9-6-3', desc: 'Gana la carta más alta' },
 ];
 
 const CATEGORY_LABELS = [
@@ -207,7 +209,7 @@ function evaluateBestHand(allCards: Card[]): HandEvaluation {
 function handStrengthInfo(ev: HandEvaluation | null, holeCards: Card[]) {
   if (!ev) return { pct: 0, label: 'Listo', color: 'bg-slate-500', tip: 'Presiona Repartir para iniciar' };
   const highHole = holeCards.length === 2 && holeCards[0].value >= 11 && holeCards[1].value >= 11;
-  if (ev.category >= 5) return { pct: 96, label: '🔥 MONSTRUO', color: 'bg-[#00E676]', tip: '¡Jugada enorme! Sube para agrandar el pozo.' };
+  if (ev.category >= 5) return { pct: 96, label: 'MONSTRUO', color: 'bg-[#00E676]', tip: 'Jugada enorme. Sube para agrandar el pozo.' };
   if (ev.category >= 3) return { pct: 80, label: 'MUY FUERTE', color: 'bg-[#00E676]', tip: 'Excelente mano, ideal para Subir.' };
   if (ev.category === 2) return { pct: 66, label: 'FUERTE', color: 'bg-emerald-400', tip: 'Doble Par sólido · Puedes Subir o Igualar.' };
   if (ev.category === 1) return { pct: 48, label: 'MEDIA', color: 'bg-[#FFB300]', tip: 'Tienes un Par · Conviene Pasar o Igualar.' };
@@ -220,67 +222,16 @@ const PokerCardView: React.FC<{
   hidden?: boolean;
   highlighted?: boolean;
   size?: 'sm' | 'md' | 'lg';
-}> = ({ card, hidden, highlighted, size = 'md' }) => {
-  const dim =
-    size === 'sm'
-      ? 'h-14 w-10 text-[10px] p-1'
-      : size === 'lg'
-      ? 'h-24 w-17 sm:h-28 sm:w-20 text-sm p-2'
-      : 'h-20 w-14 sm:h-24 sm:w-16 text-xs p-1.5';
-
-  if (hidden || !card) {
-    return (
-      <div
-        className={cn(
-          dim,
-          'rounded-lg border border-[#00E676]/45 bg-gradient-to-br from-[#0B3B2B] via-[#0F172A] to-[#062118] flex items-center justify-center shadow-lg select-none shrink-0'
-        )}
-      >
-        <div className="h-full w-full rounded border border-[#00E676]/30 flex items-center justify-center">
-          <Sparkles className="h-3.5 w-3.5 text-[#00E676]/80" />
-        </div>
-      </div>
-    );
-  }
-
-  const isRed = card.suit === '♥' || card.suit === '♦';
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: -16, scale: 0.86 }}
-      animate={{ opacity: 1, y: highlighted ? -5 : 0, scale: 1 }}
-      transition={{ duration: 0.22 }}
-      className={cn(
-        dim,
-        'rounded-lg border-2 bg-gradient-to-br from-white via-[#F8FAFC] to-[#E2E8F0] flex flex-col justify-between shadow-xl select-none shrink-0 transition-all',
-        highlighted
-          ? 'border-[#FFB300] ring-2 ring-[#FFB300]/75 shadow-[0_0_22px_rgba(255,179,0,0.45)]'
-          : 'border-slate-300'
-      )}
-    >
-      <div className={cn('font-black leading-none', isRed ? 'text-rose-600' : 'text-slate-900')}>
-        <div>{card.rank}</div>
-        <div>{card.suit}</div>
-      </div>
-      <div
-        className={cn(
-          'text-center leading-none',
-          size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-2xl sm:text-3xl' : 'text-xl',
-          isRed ? 'text-rose-600' : 'text-slate-900'
-        )}
-      >
-        {card.suit}
-      </div>
-      <div
-        className={cn(
-          'font-black leading-none self-end rotate-180',
-          isRed ? 'text-rose-600' : 'text-slate-900'
-        )}
-      >
-        {card.rank}
-      </div>
-    </motion.div>
-  );
-};
+}> = ({ card, hidden, highlighted, size = 'md' }) => (
+  <CasinoCard3D
+    rank={card?.rank ?? 'A'}
+    suit={card?.suit ?? 'spades'}
+    hidden={hidden || !card}
+    highlight={highlighted}
+    size={size}
+    backTheme="navy"
+  />
+);
 
 export const PokerGame: React.FC<InHouseGameProps> = ({
   availableBalance,
@@ -297,9 +248,9 @@ export const PokerGame: React.FC<InHouseGameProps> = ({
   const [communityCards, setCommunityCards] = useState<Card[]>([]);
   const [showGuide, setShowGuide] = useState(false);
   const [seats, setSeats] = useState<SeatState[]>([
-    { id: 'bot1', name: 'El Tiburón', avatar: '🦈', stack: 2500, cards: [], folded: false, actionBadge: '', contributed: 0 },
-    { id: 'dealer', name: 'Crupier VIP', avatar: '🎩', stack: 5000, cards: [], folded: false, actionBadge: '', contributed: 0 },
-    { id: 'bot2', name: 'La Reina', avatar: '👑', stack: 3200, cards: [], folded: false, actionBadge: '', contributed: 0 },
+    { id: 'bot1', name: 'El Tiburón', avatar: 'ET', stack: 2500, cards: [], folded: false, actionBadge: '', contributed: 0 },
+    { id: 'dealer', name: 'Crupier VIP', avatar: 'CV', stack: 5000, cards: [], folded: false, actionBadge: '', contributed: 0 },
+    { id: 'bot2', name: 'La Reina', avatar: 'LR', stack: 3200, cards: [], folded: false, actionBadge: '', contributed: 0 },
   ]);
   const [winnerBanner, setWinnerBanner] = useState<string>('');
   const [playerWon, setPlayerWon] = useState<boolean | null>(null);
@@ -563,6 +514,13 @@ export const PokerGame: React.FC<InHouseGameProps> = ({
 
       {/* Luxury Oval Texas Hold'em Table */}
       <div className="relative rounded-3xl border-4 border-[#5C2D16] bg-[radial-gradient(ellipse_at_center,#125B3B_0%,#0B3B26_58%,#062216_100%)] p-4 sm:p-6 shadow-[inset_0_0_50px_rgba(0,0,0,0.65)] space-y-5 overflow-hidden">
+        <CasinoWinOverlay
+          visible={street === 'showdown' && playerWon === true && pot > 0}
+          amount={pot}
+          title="POZO GANADO"
+          subtitle={playerEval?.label}
+          tier={pot >= anteBet * 8 ? 'big' : 'win'}
+        />
         <div className="pointer-events-none absolute inset-4 rounded-[28px] border border-[#F59E0B]/25" />
 
         {/* Top Row: Crupier + 2 Bots */}
@@ -582,7 +540,9 @@ export const PokerGame: React.FC<InHouseGameProps> = ({
                 )}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base">{seat.avatar}</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#D4A853]/60 bg-gradient-to-br from-[#2B2214] to-[#120E09] text-[9px] font-black tracking-wider text-[#FDE68A]">
+                    {seat.avatar}
+                  </span>
                   <span className="text-[11px] sm:text-xs font-extrabold text-white truncate">
                     {seat.name}
                   </span>

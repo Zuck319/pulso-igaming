@@ -37,14 +37,14 @@ export const CasinoHub: React.FC = () => {
               x36
             </span>
           </span>
-          <span className="text-[#D4A853]/40">✦</span>
+          <span className="h-1 w-1 rounded-full bg-[#D4A853]/50" />
           <span className="inline-flex items-center gap-1.5">
             Blackjack Natural 3:2
             <span className="rounded bg-[#10B981]/20 border border-[#10B981]/35 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#34D399]">
               x2.5
             </span>
           </span>
-          <span className="text-[#D4A853]/40">✦</span>
+          <span className="h-1 w-1 rounded-full bg-[#D4A853]/50" />
           <span className="inline-flex items-center gap-1.5">
             <Diamond className="h-3 w-3 text-[#FDE68A]" />
             Pollo Cruza hasta

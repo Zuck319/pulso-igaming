@@ -26,7 +26,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isHot: true,
     gradient: ['#450A0A', '#7F1D1D', '#D97706'],
     accentColor: '#F59E0B',
-    symbols: ['🎡', '🔴', '⚫', '🟢'],
+    symbols: ['36x', '0', 'ROJO', 'NEGRO'],
     themeTag: 'Rueda 37 Casillas · Bola Física · 36x',
     description:
       'Ruleta Europea de gran tamaño con bola animada que desacelera suavemente hasta caer en la casilla ganadora.',
@@ -46,10 +46,10 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isHot: true,
     gradient: ['#3B0764', '#701A75', '#EC4899'],
     accentColor: '#F472B6',
-    symbols: ['7️⃣', '💎', '⚡', '👑'],
-    themeTag: '5×3 · Scatters Eléctricos · 8 Giros Gratis 2x',
+    symbols: ['777', 'WILD', 'BONUS', '500x'],
+    themeTag: '5x3 · Scatters Eléctricos · 8 Giros Gratis 2x',
     description:
-      'Tragamonedas propia con rodillos escalonados, anticipación de Scatters ⚡, comodines Diamante y ronda Bonus 2x.',
+      'Tragamonedas propia con rodillos escalonados, anticipación de Scatters, comodines Diamante y ronda Bonus 2x.',
   },
   {
     id: 'pulso_chicken',
@@ -67,7 +67,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isNew: true,
     gradient: ['#1E293B', '#334155', '#F59E0B'],
     accentColor: '#FBBF24',
-    symbols: ['🐔', '🚗', '🛣️', '💰'],
+    symbols: ['10x', '50x', '250x', '1200x'],
     themeTag: 'Cruza Carriles · 4 Niveles · Cash Out',
     description:
       'Ayuda al pollo a cruzar carriles llenos de tráfico. Cada carril multiplica tu premio y puedes retirar cuando quieras.',
@@ -88,7 +88,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isNew: true,
     gradient: ['#0F172A', '#1E1B4B', '#00E676'],
     accentColor: '#00E676',
-    symbols: ['🟢', '🔺', '✨', '💎'],
+    symbols: ['8F', '12F', '16F', '130x'],
     themeTag: '8 / 12 / 16 Filas · Riesgo Ajustable',
     description:
       'Suelta esferas de energía por la pirámide de pines y observa sus rebotes en vivo hasta caer en multiplicadores de hasta 130x.',
@@ -108,7 +108,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isHot: true,
     gradient: ['#064E3B', '#065F46', '#10B981'],
     accentColor: '#00E676',
-    symbols: ['♠️', '♥️', '🃏', '👑'],
+    symbols: ['A', 'K', '21', '3:2'],
     themeTag: '6 Barajas · Pago 3:2 · Doblar 2x',
     description:
       'Reglas reales de casino: zapato de 6 barajas, Blackjack natural paga 3:2, crupier se planta en 17 y Doblar.',
@@ -129,7 +129,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isNew: true,
     gradient: ['#064E3B', '#115E59', '#F59E0B'],
     accentColor: '#00E676',
-    symbols: ['♠️', '♥️', '🎩', '🦈'],
+    symbols: ['FLOP', 'TURN', 'RIVER', 'ALL-IN'],
     themeTag: '2 Cartas + 5 Comunitarias · vs Crupier y Bots',
     description:
       'Mesa oficial de Texas Hold’em con Flop, Turn, River y Showdown contra el Crupier VIP, El Tiburón y La Reina.',
@@ -149,7 +149,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isNew: true,
     gradient: ['#3F0F1C', '#7F1D1D', '#FFB300'],
     accentColor: '#FFB300',
-    symbols: ['🎴', '👑', '💎', '✨'],
+    symbols: ['PUNTO', 'BANCA', 'EMPATE', '9x'],
     themeTag: 'Punto · Banca · Empate 9x · Regla 3ra Carta',
     description:
       'Mesa elegante de Baccarat con reglas oficiales de tercera carta, naturales 8 y 9 e historial de resultados.',
@@ -169,7 +169,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isNew: true,
     gradient: ['#4C0519', '#BE123C', '#FB7185'],
     accentColor: '#FB7185',
-    symbols: ['🎈', '💥', '💨', '💰'],
+    symbols: ['2x', '10x', '50x', '250x'],
     themeTag: 'Infla el Globo · Retira Antes del ¡PUM!',
     description:
       'Bombea el globo para subir el multiplicador en cada inflada y cobra tus ganancias antes de que reviente.',
@@ -189,7 +189,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     isHot: true,
     gradient: ['#0F172A', '#1E3A8A', '#00E676'],
     accentColor: '#00E676',
-    symbols: ['🚀', '📈', '⚡', '💎'],
+    symbols: ['1.5x', '5x', '25x', '1000x'],
     themeTag: 'Multiplicador En Vivo + Auto Retiro',
     description:
       'Observa subir la gráfica en tiempo real y haz Cash Out antes de que explote el multiplicador.',
@@ -208,7 +208,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     playersOnline: 389,
     gradient: ['#1E1B4B', '#312E81', '#F59E0B'],
     accentColor: '#FFB300',
-    symbols: ['💎', '💣', '✨', '🏆'],
+    symbols: ['5x5', 'GEMAS', 'MINAS', '5000x'],
     themeTag: '1 a 24 Minas · Retiro Instantáneo',
     description:
       'Elige cuántas minas esconder en el tablero 5×5, destapa diamantes y retira tus ganancias cuando tú decidas.',
@@ -227,7 +227,7 @@ export const INITIAL_CASINO_GAMES: CasinoGame[] = [
     playersOnline: 247,
     gradient: ['#0C4A6E', '#0369A1', '#38BDF8'],
     accentColor: '#38BDF8',
-    symbols: ['🎲', '🎯', '⚡', '💰'],
+    symbols: ['OVER', 'UNDER', '99%', '99x'],
     themeTag: 'Probabilidad Ajustable · 99% RTP',
     description:
       'Ajusta tu probabilidad exacta del 5% al 95% deslizando la barra y lanza el dado criptográfico al instante.',

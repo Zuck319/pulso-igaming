@@ -4,6 +4,7 @@ import { RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { secureInt } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 // Authentic European Single-Zero Roulette Wheel Sequence
@@ -242,7 +243,13 @@ export const RouletteGame: React.FC<InHouseGameProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Showcase: Big Detailed Wheel + Live Result & History */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center rounded-2xl border border-[#252C38] bg-[radial-gradient(circle_at_top,#16202C_0%,#0B0E14_75%)] p-4 sm:p-5">
+      <div className="relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-center rounded-2xl border border-[#252C38] bg-[radial-gradient(circle_at_top,#16202C_0%,#0B0E14_75%)] p-4 sm:p-5">
+        <CasinoWinOverlay
+          visible={!spinning && lastWin > 0}
+          amount={lastWin}
+          title={result !== null ? `NÚMERO ${result} GANADOR` : 'PREMIO RULETA'}
+          tier={lastWin >= Math.max(1, totalStake) * 10 ? 'mega' : lastWin >= Math.max(1, totalStake) * 3 ? 'big' : 'win'}
+        />
         {/* Giant Luxury European Wheel */}
         <div className="lg:col-span-5 flex flex-col items-center justify-center">
           <div className="relative w-[270px] h-[270px] sm:w-[310px] sm:h-[310px]">

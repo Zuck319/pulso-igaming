@@ -4,6 +4,7 @@ import { Flame, Rocket, TrendingUp } from 'lucide-react';
 import { generateCrashPoint } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 type CrashPhase = 'idle' | 'running' | 'crashed' | 'cashed_out';
@@ -231,8 +232,15 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
       <motion.div
         animate={phase === 'crashed' ? { x: [-7, 7, -5, 5, -2, 2, 0] } : { x: 0 }}
         transition={{ duration: 0.35 }}
-        className="lg:col-span-8 rounded-2xl border border-white/[0.08] bg-[radial-gradient(ellipse_at_bottom_left,#0E2433_0%,#090C12_70%)] p-4 flex flex-col justify-between min-h-[370px]"
+        className="lg:col-span-8 relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[radial-gradient(ellipse_at_bottom_left,#0E2433_0%,#090C12_70%)] p-4 flex flex-col justify-between min-h-[370px]"
       >
+        <CasinoWinOverlay
+          visible={phase === 'cashed_out' && cashedAt !== null}
+          amount={cashedAt ? Number((activeBetRef.current * cashedAt).toFixed(2)) : 0}
+          title={cashedAt && cashedAt >= 5 ? 'MEGA RETIRO' : 'RETIRO EXITOSO'}
+          subtitle={cashedAt ? `Multiplicador ${cashedAt.toFixed(2)}x` : undefined}
+          tier={cashedAt && cashedAt >= 5 ? 'mega' : cashedAt && cashedAt >= 2.5 ? 'big' : 'win'}
+        />
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2">
           <span className="text-[10px] font-bold uppercase text-[#6E7687] shrink-0 mr-1">
             Historial:
@@ -301,9 +309,15 @@ export const CrashGame: React.FC<InHouseGameProps> = ({
 
                 {phase === 'crashed' ? (
                   <g transform={`translate(${endX}, ${endY})`}>
-                    <circle r="24" fill="rgba(255,77,94,0.28)" />
-                    <circle r="13" fill="rgba(255,179,0,0.65)" />
-                    <text textAnchor="middle" dominantBaseline="central" fontSize="20">💥</text>
+                    <circle r="30" fill="rgba(239,68,68,0.22)" />
+                    <circle r="20" fill="none" stroke="#EF4444" strokeWidth="2.5" strokeDasharray="5 4" />
+                    <polygon
+                      points="0,-18 5,-6 18,-8 8,2 15,15 2,9 -8,18 -6,5 -18,0 -6,-6"
+                      fill="#F97316"
+                      stroke="#FEF08A"
+                      strokeWidth="1.5"
+                    />
+                    <circle r="6" fill="#FEF9C3" />
                   </g>
                 ) : (
                   <g transform={`translate(${endX}, ${endY}) rotate(${tangentDeg})`}>

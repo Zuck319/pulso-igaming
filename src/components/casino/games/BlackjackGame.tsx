@@ -1,9 +1,11 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, Shield, Sparkles } from 'lucide-react';
+import { RotateCcw, Shield } from 'lucide-react';
 import { secureInt } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoCard3D } from './CasinoCard3D';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 type Suit = '♠' | '♥' | '♦' | '♣';
@@ -74,54 +76,18 @@ function isNaturalBlackjack(cards: PlayingCard[]): boolean {
   return cards.length === 2 && handValue(cards).total === 21;
 }
 
-const CardView: React.FC<{ card: PlayingCard; index: number }> = ({ card, index }) => {
-  const isRed = card.suit === '♥' || card.suit === '♦';
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: -28, rotate: -6, scale: 0.9 }}
-      animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-      transition={{ duration: 0.24, delay: index * 0.06 }}
-      style={{ marginLeft: index === 0 ? 0 : -24 }}
-      className={cn(
-        'relative h-28 w-20 sm:h-32 sm:w-22 rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.55)] select-none border shrink-0 flex flex-col justify-between p-2',
-        card.hidden
-          ? 'bg-gradient-to-br from-[#0B3B2B] via-[#0F172A] to-[#062118] border-[#00E676]/45'
-          : 'bg-gradient-to-br from-white via-[#F8FAFC] to-[#E2E8F0] border-slate-300'
-      )}
-    >
-      {card.hidden ? (
-        <div className="h-full w-full rounded-lg border border-[#00E676]/30 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(0,230,118,0.18),transparent_70%)]">
-          <Sparkles className="h-5 w-5 text-[#00E676]" />
-          <span className="mt-1 text-[9px] font-black tracking-widest text-[#00E676]">PULSO</span>
-        </div>
-      ) : (
-        <>
-          <div className={cn('leading-none font-black text-sm sm:text-base', isRed ? 'text-rose-600' : 'text-slate-900')}>
-            <div>{card.rank}</div>
-            <div className="text-xs sm:text-sm">{card.suit}</div>
-          </div>
-          <div
-            className={cn(
-              'text-center text-2xl sm:text-3xl leading-none',
-              isRed ? 'text-rose-600' : 'text-slate-900'
-            )}
-          >
-            {card.suit}
-          </div>
-          <div
-            className={cn(
-              'leading-none font-black text-xs sm:text-sm self-end rotate-180',
-              isRed ? 'text-rose-600' : 'text-slate-900'
-            )}
-          >
-            {card.rank}
-          </div>
-        </>
-      )}
-    </motion.div>
-  );
-};
+const CardView: React.FC<{ card: PlayingCard; index: number }> = ({ card, index }) => (
+  <div style={{ marginLeft: index === 0 ? 0 : -18 }}>
+    <CasinoCard3D
+      rank={card.rank}
+      suit={card.suit}
+      hidden={card.hidden}
+      size="lg"
+      delayMs={index * 70}
+      backTheme="navy"
+    />
+  </div>
+);
 
 export const BlackjackGame: React.FC<InHouseGameProps> = ({
   availableBalance,
@@ -395,6 +361,12 @@ export const BlackjackGame: React.FC<InHouseGameProps> = ({
 
       {/* Right Luxury Vegas Mahogany-Rail Blackjack Felt Table */}
       <div className="lg:col-span-8 relative rounded-3xl border-[6px] border-[#4A2210] bg-[radial-gradient(ellipse_at_top,#115E3B_0%,#083823_58%,#041F13_100%)] p-5 sm:p-6 min-h-[390px] flex flex-col justify-between overflow-hidden shadow-[inset_0_0_50px_rgba(0,0,0,0.65)]">
+        <CasinoWinOverlay
+          visible={phase === 'finished' && (outcomeType === 'win' || outcomeType === 'bj') && lastPayout > 0}
+          amount={lastPayout}
+          title={outcomeType === 'bj' ? 'BLACKJACK 3:2' : 'MANO GANADORA'}
+          tier={outcomeType === 'bj' ? 'big' : 'win'}
+        />
         {/* Decorative Gold Table Arc & Card Shoe */}
         <svg viewBox="0 0 600 220" className="pointer-events-none absolute inset-x-0 top-10 w-full opacity-25">
           <path d="M 40 40 Q 300 210 560 40" fill="none" stroke="#FDE68A" strokeWidth="2" />

@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Crown, Sparkles } from 'lucide-react';
 import { secureInt } from '../../../services/slotsService';
 import { casinoSounds } from '../../../utils/casinoSounds';
 import { cn, formatCurrency } from '../../../utils/formatters';
+import { CasinoCard3D } from './CasinoCard3D';
+import { CasinoWinOverlay } from './CasinoWinOverlay';
 import type { InHouseGameProps } from './types';
 
 type Suit = '♠' | '♥' | '♦' | '♣';
@@ -54,28 +55,15 @@ function bacTotal(cards: BacCard[]): number {
   return cards.reduce((s, c) => s + c.points, 0) % 10;
 }
 
-const MiniCard: React.FC<{ card: BacCard; idx: number }> = ({ card, idx }) => {
-  const isRed = card.suit === '♥' || card.suit === '♦';
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: -22, scale: 0.88 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.25, delay: idx * 0.14 }}
-      className="h-24 w-17 sm:h-28 sm:w-20 rounded-xl border border-slate-300 bg-gradient-to-br from-white via-[#F8FAFC] to-[#E2E8F0] p-2 flex flex-col justify-between shadow-xl select-none"
-    >
-      <div className={cn('font-black leading-none text-xs sm:text-sm', isRed ? 'text-rose-600' : 'text-slate-900')}>
-        <div>{card.rank}</div>
-        <div>{card.suit}</div>
-      </div>
-      <div className={cn('text-center text-xl sm:text-2xl leading-none', isRed ? 'text-rose-600' : 'text-slate-900')}>
-        {card.suit}
-      </div>
-      <div className={cn('font-black leading-none text-[10px] self-end rotate-180', isRed ? 'text-rose-600' : 'text-slate-900')}>
-        {card.rank}
-      </div>
-    </motion.div>
-  );
-};
+const MiniCard: React.FC<{ card: BacCard; idx: number }> = ({ card, idx }) => (
+  <CasinoCard3D
+    rank={card.rank}
+    suit={card.suit}
+    size="md"
+    delayMs={idx * 120}
+    backTheme="crimson"
+  />
+);
 
 export const BaccaratGame: React.FC<InHouseGameProps> = ({
   availableBalance,
@@ -178,7 +166,13 @@ export const BaccaratGame: React.FC<InHouseGameProps> = ({
   return (
     <div className="space-y-4">
       {/* Luxury Mahogany-Rail Macau Baccarat Table */}
-      <div className="rounded-3xl border-[6px] border-[#4A2210] bg-[radial-gradient(ellipse_at_top,#5B1226_0%,#2A0914_58%,#12060A_100%)] p-5 sm:p-6 space-y-5 shadow-[inset_0_0_50px_rgba(0,0,0,0.7)]">
+      <div className="relative rounded-3xl border-[6px] border-[#4A2210] bg-[radial-gradient(ellipse_at_top,#5B1226_0%,#2A0914_58%,#12060A_100%)] p-5 sm:p-6 space-y-5 shadow-[inset_0_0_50px_rgba(0,0,0,0.7)] overflow-hidden">
+        <CasinoWinOverlay
+          visible={!dealing && winner !== null && payout > bet}
+          amount={payout}
+          title={winner === 'tie' ? 'EMPATE 9X' : winner === 'player' ? 'GANA PUNTO' : 'GANA BANCA'}
+          tier={winner === 'tie' ? 'big' : 'win'}
+        />
         {/* Bead Road History */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FFB300]">
